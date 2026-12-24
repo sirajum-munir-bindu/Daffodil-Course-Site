@@ -32,6 +32,24 @@ export async function POST(request: Request) {
     }
 
     const { email, password } = parsed.data;
+
+    if (!process.env.DATABASE_URL) {
+      return NextResponse.json(
+        { error: "Server configuration error: DATABASE_URL is not set." },
+        { status: 500 }
+      );
+    }
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 16)
+    ) {
+      return NextResponse.json(
+        { error: "Server configuration error: AUTH_SECRET is missing or too short." },
+        { status: 500 }
+      );
+    }
+
     const admin = await prisma.admin.findUnique({
       where: { email },
       select: {
@@ -70,6 +88,13 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Login error:", error);
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("AUTH_SECRET")) {
+      return NextResponse.json(
+        { error: "Server configuration error: AUTH_SECRET is missing or too short." },
+        { status: 500 }
+      );
+    }
     return NextResponse.json(
       { error: "Unable to sign in right now. Please check database configuration." },
       { status: 500 }
