@@ -91,7 +91,10 @@ export async function POST(request: Request) {
     console.error("Enrollment submission error:", error);
 
     if (error instanceof Prisma.PrismaClientInitializationError) {
-      if (error.errorCode === "P1000") {
+      if (
+        error.errorCode === "P1000" ||
+        error.message.includes("Authentication failed")
+      ) {
         return NextResponse.json(
           {
             error:
@@ -100,7 +103,11 @@ export async function POST(request: Request) {
           { status: 500 }
         );
       }
-      if (error.errorCode === "P1001" || error.errorCode === "P1002") {
+      if (
+        error.errorCode === "P1001" ||
+        error.errorCode === "P1002" ||
+        error.message.includes("Can't reach database server")
+      ) {
         return NextResponse.json(
           {
             error:
