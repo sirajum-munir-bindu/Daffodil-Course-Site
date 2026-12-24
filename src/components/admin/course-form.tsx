@@ -678,6 +678,7 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
                 <img
                   src={thumbnail}
                   alt="Thumbnail preview"
+                  referrerPolicy="no-referrer"
                   className="aspect-[16/10] w-full object-cover"
                 />
               </div>
@@ -849,6 +850,7 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
                   <img
                     src={instructorPhoto}
                     alt={instructorName || "Instructor preview"}
+                    referrerPolicy="no-referrer"
                     className="h-12 w-12 rounded-full object-cover object-top border border-white shadow-xs"
                   />
                   <div className="min-w-0 flex-1">
@@ -885,6 +887,7 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
               <img
                 src={thumbnail}
                 alt={title || "Course preview"}
+                referrerPolicy="no-referrer"
                 className="aspect-[16/9] w-full rounded-xl object-cover border border-slate-200"
               />
             )}

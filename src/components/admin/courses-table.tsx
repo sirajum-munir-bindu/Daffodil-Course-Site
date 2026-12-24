@@ -182,6 +182,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
                 <img
                   src={course.thumbnail}
                   alt={course.title}
+                  referrerPolicy="no-referrer"
                   className="h-14 w-20 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
                 />
                 <div className="min-w-0 flex-1">
@@ -292,6 +293,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
                       <img
                         src={course.thumbnail}
                         alt={course.title}
+                        referrerPolicy="no-referrer"
                         className="h-11 w-16 shrink-0 rounded-lg object-cover border border-slate-200 bg-slate-100"
                       />
                       <div className="min-w-0">

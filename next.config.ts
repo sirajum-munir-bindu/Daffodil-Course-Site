@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
+import { getAllowedImageHostnames } from "./src/lib/image-hosts";
 
-const extraHostnames = (process.env.NEXT_PUBLIC_IMAGE_HOSTNAMES || "")
-  .split(",")
-  .map((h) => h.trim())
-  .filter(Boolean);
+const allowedImageHostnames = getAllowedImageHostnames();
 
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
@@ -18,16 +16,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "res.cloudinary.com" },
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
-      { protocol: "https", hostname: "images.pexels.com" },
-      ...extraHostnames.map((hostname) => ({
-        protocol: "https" as const,
-        hostname,
-      })),
-    ],
+    remotePatterns: allowedImageHostnames.map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+    })),
   },
   async headers() {
     return [

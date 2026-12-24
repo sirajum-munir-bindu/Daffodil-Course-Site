@@ -12,6 +12,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { shouldSkipImageOptimization } from "@/lib/image-hosts";
 import { formatPrice } from "@/lib/utils";
 import type { CourseCardData, HomeStats } from "@/types";
 
@@ -70,6 +71,12 @@ export function HeroCourseShowcase({
   }
 
   const isFree = activeCourse.price !== null && activeCourse.price <= 0;
+  const unoptimizedThumbnail = shouldSkipImageOptimization(
+    activeCourse.thumbnail
+  );
+  const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
+    activeCourse.instructorPhoto
+  );
 
   return (
     <div
@@ -107,6 +114,10 @@ export function HeroCourseShowcase({
                     src={activeCourse.thumbnail}
                     alt={activeCourse.title}
                     fill
+                    unoptimized={unoptimizedThumbnail}
+                    referrerPolicy={
+                      unoptimizedThumbnail ? "no-referrer" : undefined
+                    }
                     priority={safeIndex === 0}
                     sizes="(max-width: 1024px) 100vw, 460px"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -139,6 +150,12 @@ export function HeroCourseShowcase({
                           src={activeCourse.instructorPhoto}
                           alt={activeCourse.instructorName}
                           fill
+                          unoptimized={unoptimizedInstructorPhoto}
+                          referrerPolicy={
+                            unoptimizedInstructorPhoto
+                              ? "no-referrer"
+                              : undefined
+                          }
                           sizes="24px"
                           className="object-cover object-top"
                         />

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { shouldSkipImageOptimization } from "@/lib/image-hosts";
 import { getCourseBySlug, getRelatedCourses } from "@/lib/queries/courses";
 import { getSiteSettings } from "@/lib/queries/settings";
 import { formatPrice, getAbsoluteUrl, safeExternalUrl } from "@/lib/utils";
@@ -73,6 +74,10 @@ export default async function CourseDetailPage({ params }: PageProps) {
   const relatedCourses = await getRelatedCourses(course.category.id, course.id, 3);
   const enrollmentHref = safeExternalUrl(course.enrollmentUrl);
   const isFree = course.price !== null && course.price <= 0;
+  const unoptimizedThumbnail = shouldSkipImageOptimization(course.thumbnail);
+  const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
+    course.instructorPhoto
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -181,6 +186,8 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 src={course.thumbnail}
                 alt={course.title}
                 fill
+                unoptimized={unoptimizedThumbnail}
+                referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
                 priority
                 sizes="(max-width: 1024px) 100vw, 66vw"
                 className="object-cover"
@@ -278,6 +285,10 @@ export default async function CourseDetailPage({ params }: PageProps) {
                       src={course.instructorPhoto}
                       alt={course.instructorName}
                       fill
+                      unoptimized={unoptimizedInstructorPhoto}
+                      referrerPolicy={
+                        unoptimizedInstructorPhoto ? "no-referrer" : undefined
+                      }
                       sizes="64px"
                       className="object-cover object-top"
                     />

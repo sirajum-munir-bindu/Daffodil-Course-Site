@@ -2,6 +2,7 @@ import { ArrowRight, Clock, Layers, User2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { shouldSkipImageOptimization } from "@/lib/image-hosts";
 import { formatPrice } from "@/lib/utils";
 import type { CourseCardData } from "@/types";
 
@@ -12,6 +13,10 @@ interface CourseCardProps {
 
 export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) {
   const isFree = course.price !== null && course.price <= 0;
+  const unoptimizedThumbnail = shouldSkipImageOptimization(course.thumbnail);
+  const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
+    course.instructorPhoto
+  );
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_12px_30px_-12px_rgba(29,78,216,0.16)]">
@@ -24,6 +29,8 @@ export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) 
           src={course.thumbnail}
           alt={course.title}
           fill
+          unoptimized={unoptimizedThumbnail}
+          referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
@@ -74,6 +81,10 @@ export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) 
                   src={course.instructorPhoto}
                   alt={course.instructorName}
                   fill
+                  unoptimized={unoptimizedInstructorPhoto}
+                  referrerPolicy={
+                    unoptimizedInstructorPhoto ? "no-referrer" : undefined
+                  }
                   sizes="20px"
                   className="object-cover object-top"
                 />
