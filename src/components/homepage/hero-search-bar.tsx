@@ -31,7 +31,7 @@ export function HeroSearchBar() {
           aria-label="Search courses"
         />
       </div>
-      <Button type="submit" size="default" className="h-11 rounded-xl px-6 shrink-0">
+      <Button type="submit" size="default" className="h-11 w-full rounded-xl px-6 shrink-0 sm:w-auto">
         Search Courses
       </Button>
     </form>

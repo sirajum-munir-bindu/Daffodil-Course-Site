@@ -186,7 +186,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
         {/* Pagination */}
         {coursesResult.totalPages > 1 && (
           <nav
-            className="mt-12 flex items-center justify-center gap-2"
+            className="mt-10 flex flex-wrap items-center justify-center gap-1.5 sm:mt-12 sm:gap-2"
             aria-label="Pagination"
           >
             <Button
@@ -197,11 +197,11 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             >
               <Link href={buildPageHref(Math.max(1, coursesResult.page - 1))}>
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                <span className="hidden sm:inline">Previous</span>
               </Link>
             </Button>
 
-            <div className="flex items-center gap-1 px-2 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-1 px-1 text-sm sm:px-2">
               {Array.from({ length: coursesResult.totalPages }).map((_, idx) => {
                 const p = idx + 1;
                 const active = p === coursesResult.page;
@@ -236,7 +236,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                   Math.min(coursesResult.totalPages, coursesResult.page + 1)
                 )}
               >
-                Next
+                <span className="hidden sm:inline">Next</span>
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </Button>

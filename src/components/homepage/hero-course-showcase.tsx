@@ -97,7 +97,7 @@ export function HeroCourseShowcase({
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* Thumbnail section */}
-              <div className="relative h-[230px] w-full overflow-hidden bg-slate-950 sm:h-[260px]">
+              <div className="relative h-[200px] w-full overflow-hidden bg-slate-950 sm:h-[260px]">
                 <Link
                   href={`/courses/${activeCourse.slug}`}
                   className="group block h-full w-full"
@@ -154,7 +154,7 @@ export function HeroCourseShowcase({
               </div>
 
               {/* Card Body */}
-              <div className="relative p-6">
+              <div className="relative p-5 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
                     {activeCourse.category.name}
@@ -185,13 +185,13 @@ export function HeroCourseShowcase({
                   </span>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-4 border-t border-slate-100 pt-5">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-nowrap sm:gap-4 sm:pt-5">
                   <div>
                     <p
                       className={
                         isFree
-                          ? "text-2xl font-extrabold tracking-tight text-emerald-700"
-                          : "text-2xl font-extrabold tracking-tight text-slate-950"
+                          ? "text-xl font-extrabold tracking-tight text-emerald-700 sm:text-2xl"
+                          : "text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl"
                       }
                     >
                       {formatPrice(activeCourse.price, currencySymbol)}
@@ -203,7 +203,7 @@ export function HeroCourseShowcase({
 
                   <Link
                     href={`/courses/${activeCourse.slug}`}
-                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-700 to-sky-500 px-6 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(29,78,216,0.65)] transition hover:brightness-105 active:scale-[0.98]"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-700 to-sky-500 px-4 text-xs font-bold text-white shadow-[0_10px_24px_-8px_rgba(29,78,216,0.65)] transition hover:brightness-105 active:scale-[0.98] sm:h-11 sm:px-6 sm:text-sm"
                   >
                     View course
                     <ArrowRight className="h-4 w-4" />

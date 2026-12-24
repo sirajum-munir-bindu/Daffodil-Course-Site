@@ -112,7 +112,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
       {/* Hero header */}
       <section className="border-b border-slate-200 bg-slate-950 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <Link
             href="/courses"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
@@ -134,15 +134,15 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 </Badge>
               </div>
 
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.14]">
+              <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.14]">
                 {course.title}
               </h1>
 
-              <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300 sm:mt-4 sm:text-lg">
                 {course.shortDescription}
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-300">
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-slate-300 sm:mt-7 sm:gap-x-6 sm:gap-y-3 sm:text-sm">
                 <span className="inline-flex items-center gap-2">
                   <User2 className="h-4 w-4 text-blue-400" />
                   Instructor:{" "}
@@ -171,10 +171,10 @@ export default async function CourseDetailPage({ params }: PageProps) {
       </section>
 
       {/* Main Content + Sticky Enrollment Sidebar */}
-      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
           {/* Left main column */}
-          <div className="space-y-10 lg:col-span-8">
+          <div className="order-2 space-y-6 sm:space-y-10 lg:order-1 lg:col-span-8">
             {/* Cover thumbnail */}
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
               <Image
@@ -271,9 +271,9 @@ export default async function CourseDetailPage({ params }: PageProps) {
               <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                 Course Instructor
               </p>
-              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="mt-4 flex items-start gap-4">
                 {course.instructorPhoto ? (
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-blue-100 bg-slate-100 shadow-xs">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-blue-100 bg-slate-100 shadow-xs sm:h-16 sm:w-16">
                     <Image
                       src={course.instructorPhoto}
                       alt={course.instructorName}
@@ -310,7 +310,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
           </div>
 
           {/* Right sticky enrollment card */}
-          <aside className="lg:sticky lg:top-24 lg:col-span-4">
+          <aside className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.16)]">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Course Tuition
@@ -400,7 +400,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
         {/* Related Courses */}
         {relatedCourses.length > 0 && (
           <section className="mt-20 border-t border-slate-200 pt-14">
-            <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                   Keep Exploring

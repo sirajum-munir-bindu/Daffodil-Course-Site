@@ -161,28 +161,29 @@ export function AdminShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-semibold text-slate-900">
+            <span className="truncate text-sm font-semibold text-slate-900">
               Admin Workspace
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
               <Link href="/courses" target="_blank">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Live Catalog
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-2.5 sm:px-3.5">
               <Link href="/admin/courses/create">
                 <PlusCircle className="h-3.5 w-3.5" />
-                New Course
+                <span className="hidden sm:inline">New Course</span>
+                <span className="sm:hidden">New</span>
               </Link>
             </Button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
       </div>

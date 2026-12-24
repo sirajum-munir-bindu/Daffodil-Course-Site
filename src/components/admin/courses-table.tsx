@@ -171,9 +171,107 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table (desktop) & Cards (mobile) */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="overflow-x-auto">
+        {/* Mobile card list */}
+        <div className="divide-y divide-slate-100 md:hidden">
+          {data.items.map((course) => (
+            <div key={course.id} className="space-y-3 p-4">
+              <div className="flex items-start gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={course.thumbnail}
+                  alt={course.title}
+                  className="h-14 w-20 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/admin/courses/${course.id}/edit`}
+                    className="line-clamp-2 text-sm font-semibold text-slate-900 hover:text-blue-700"
+                  >
+                    {course.title}
+                  </Link>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {course.category.name} · {formatPrice(course.price, currencySymbol)}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    {course.instructorName} · {formatDate(course.createdAt)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busyId === course.id}
+                    onClick={() => toggleField(course, "isPublished")}
+                    className="cursor-pointer disabled:opacity-50"
+                  >
+                    <Badge variant={course.isPublished ? "success" : "warning"}>
+                      {course.isPublished ? "Published" : "Draft"}
+                    </Badge>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === course.id}
+                    onClick={() => toggleField(course, "isFeatured")}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+                      course.isFeatured
+                        ? "bg-blue-100 text-blue-800"
+                        : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    }`}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {course.isFeatured ? "Featured" : "Standard"}
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1">
+                  {course.isPublished && (
+                    <Button asChild size="icon" variant="ghost" title="View Live">
+                      <Link href={`/courses/${course.slug}`} target="_blank">
+                        <ExternalLink className="h-4 w-4 text-slate-500" />
+                      </Link>
+                    </Button>
+                  )}
+                  <Button asChild size="icon" variant="ghost" title="Edit Course">
+                    <Link href={`/admin/courses/${course.id}/edit`}>
+                      <Pencil className="h-4 w-4 text-blue-700" />
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    title="Delete Course"
+                    onClick={() => setDeleteTarget(course)}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {data.items.length === 0 && (
+            <div className="px-6 py-12 text-center">
+              <p className="text-sm font-medium text-slate-700">No courses found</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Try adjusting filters or create a new course.
+              </p>
+              <Button asChild size="sm" className="mt-4">
+                <Link href="/admin/courses/create">
+                  <PlusCircle className="h-4 w-4" />
+                  Create Course
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
@@ -298,7 +396,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
 
         {/* Pagination */}
         {data.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3.5 text-xs text-slate-600">
+          <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3.5 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <span>
               Page <strong>{data.page}</strong> of <strong>{data.totalPages}</strong> ({data.total}{" "}
               total)

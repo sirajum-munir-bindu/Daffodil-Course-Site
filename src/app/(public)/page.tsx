@@ -78,32 +78,32 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full bg-blue-100/60 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-0 h-[280px] w-[280px] rounded-full bg-sky-100/50 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8">
+          <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-12">
             {/* Left content */}
             <MotionReveal className="lg:col-span-7">
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
                 Skill Jobs Courses
                 <span className="mt-1 block text-blue-700">Be Skilled, Get Hired</span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:mt-5 sm:text-lg">
                 Explore industry-focused courses designed to help you learn new skills, grow
                 professionally, and prepare for the future of work.
               </p>
 
-              <div className="mt-8">
+              <div className="mt-6 sm:mt-8">
                 <HeroSearchBar />
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
+              <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
+                <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/courses">
                     Explore Courses
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
+                <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
                   <Link href="/categories">Browse Categories</Link>
                 </Button>
               </div>
@@ -315,11 +315,11 @@ export default async function HomePage() {
             <p className="mt-4 text-base leading-relaxed text-slate-300">
               Find the right course and take the next step in your professional journey.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 asChild
                 size="lg"
-                className="bg-blue-600 text-white hover:bg-blue-500"
+                className="w-full bg-blue-600 text-white hover:bg-blue-500 sm:w-auto"
               >
                 <Link href="/courses">
                   Explore All Courses
@@ -330,7 +330,7 @@ export default async function HomePage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-slate-700 bg-transparent text-white hover:bg-slate-800 hover:text-white"
+                className="w-full border-slate-700 bg-transparent text-white hover:bg-slate-800 hover:text-white sm:w-auto"
               >
                 <Link href="/contact">Talk to Our Team</Link>
               </Button>
