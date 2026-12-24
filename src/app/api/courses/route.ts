@@ -1,0 +1,40 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getPublishedCourses } from "@/lib/queries/courses";
+import type { CourseFilters } from "@/types";
+
+export async function GET(request: NextRequest) {
+  try {
+    const sp = request.nextUrl.searchParams;
+    const priceParam = sp.get("price") || "all";
+    const allowedPrices = new Set([
+      "all",
+      "free",
+      "paid",
+      "under-5000",
+      "5000-15000",
+      "over-15000",
+    ]);
+    const sortParam = sp.get("sort") || "newest";
+    const allowedSorts = new Set(["newest", "oldest", "title-asc", "title-desc"]);
+
+    const filters: CourseFilters = {
+      q: sp.get("q") || undefined,
+      category: sp.get("category") || undefined,
+      level: sp.get("level") || undefined,
+      courseType: sp.get("type") || undefined,
+      priceFilter: (allowedPrices.has(priceParam)
+        ? priceParam
+        : "all") as CourseFilters["priceFilter"],
+      featured: sp.get("featured") === "true",
+      sort: (allowedSorts.has(sortParam) ? sortParam : "newest") as CourseFilters["sort"],
+      page: Number(sp.get("page")) || 1,
+      limit: Number(sp.get("limit")) || 9,
+    };
+
+    const result = await getPublishedCourses(filters);
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("Error fetching public courses:", error);
+    return NextResponse.json({ error: "Failed to load courses." }, { status: 500 });
+  }
+}

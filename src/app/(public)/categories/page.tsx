@@ -1,0 +1,60 @@
+import { FolderKanban } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CategoryCard } from "@/components/courses/category-card";
+import { Button } from "@/components/ui/button";
+import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Course Categories",
+  description:
+    "Explore all training categories at Skill Jobs including technology, data, design, marketing, business, and cloud security.",
+  alternates: { canonical: "/categories" },
+};
+
+export default async function CategoriesPage() {
+  const categories = await getCategoriesWithPublishedCount();
+
+  return (
+    <div className="bg-slate-50/60 pb-20">
+      <section className="border-b border-slate-200/80 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+            Browse by Discipline
+          </p>
+          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+            Course Categories
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-sm text-slate-600 sm:text-base">
+            Select a category to discover curated, industry-aligned programs and compare course
+            outcomes, formats, and levels.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        {categories.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((cat) => (
+              <CategoryCard key={cat.id} category={cat} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <FolderKanban className="mx-auto h-10 w-10 text-slate-400" />
+            <h2 className="mt-4 text-lg font-bold text-slate-900">No categories published yet</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Categories added through the Skill Jobs admin dashboard will appear here
+              automatically.
+            </p>
+            <Button asChild variant="outline" className="mt-6">
+              <Link href="/courses">Explore All Courses</Link>
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

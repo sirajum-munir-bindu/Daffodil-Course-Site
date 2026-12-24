@@ -1,0 +1,434 @@
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  Globe,
+  Layers,
+  Mail,
+  MonitorPlay,
+  User2,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CourseCard } from "@/components/courses/course-card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getCourseBySlug, getRelatedCourses } from "@/lib/queries/courses";
+import { getSiteSettings } from "@/lib/queries/settings";
+import { formatPrice, getAbsoluteUrl, safeExternalUrl } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await getCourseBySlug(slug);
+  if (!course) {
+    return { title: "Course Not Found" };
+  }
+  const canonicalUrl = getAbsoluteUrl(`/courses/${course.slug}`);
+  return {
+    title: course.title,
+    description: course.shortDescription,
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      type: "article",
+      title: `${course.title} | Skill Jobs`,
+      description: course.shortDescription,
+      url: canonicalUrl,
+      images: [{ url: course.thumbnail, alt: course.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${course.title} | Skill Jobs`,
+      description: course.shortDescription,
+      images: [course.thumbnail],
+    },
+  };
+}
+
+export default async function CourseDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const [course, settings] = await Promise.all([
+    getCourseBySlug(slug),
+    getSiteSettings(),
+  ]);
+
+  if (!course) {
+    notFound();
+  }
+
+  const relatedCourses = await getRelatedCourses(course.category.id, course.id, 3);
+  const enrollmentHref = safeExternalUrl(course.enrollmentUrl);
+  const isFree = course.price !== null && course.price <= 0;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description: course.shortDescription,
+    provider: {
+      "@type": "Organization",
+      name: settings.brandName,
+      sameAs: getAbsoluteUrl("/"),
+    },
+    instructor: {
+      "@type": "Person",
+      name: course.instructorName,
+    },
+    inLanguage: course.language,
+    educationalLevel: course.level,
+    ...(course.price !== null
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: course.price,
+            priceCurrency: "BDT",
+            availability: "https://schema.org/InStock",
+            url: enrollmentHref || getAbsoluteUrl(`/courses/${course.slug}`),
+          },
+        }
+      : {}),
+  };
+
+  return (
+    <div className="bg-slate-50/50 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Hero header */}
+      <section className="border-b border-slate-200 bg-slate-950 text-white">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <Link
+            href="/courses"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to All Courses
+          </Link>
+
+          <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href={`/courses?category=${encodeURIComponent(course.category.slug)}`}>
+                  <Badge className="bg-blue-600/20 text-blue-200 ring-1 ring-inset ring-blue-400/30 hover:bg-blue-600/30">
+                    {course.category.name}
+                  </Badge>
+                </Link>
+                <Badge className="bg-emerald-500/20 text-emerald-200 ring-1 ring-inset ring-emerald-400/30">
+                  Enrollment Open
+                </Badge>
+              </div>
+
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[2.6rem] lg:leading-[1.14]">
+                {course.title}
+              </h1>
+
+              <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                {course.shortDescription}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-300">
+                <span className="inline-flex items-center gap-2">
+                  <User2 className="h-4 w-4 text-blue-400" />
+                  Instructor:{" "}
+                  <strong className="font-semibold text-white">{course.instructorName}</strong>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-blue-400" />
+                  {course.duration}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-blue-400" />
+                  {course.level}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <MonitorPlay className="h-4 w-4 text-blue-400" />
+                  {course.courseType}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-blue-400" />
+                  {course.language}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content + Sticky Enrollment Sidebar */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Left main column */}
+          <div className="space-y-10 lg:col-span-8">
+            {/* Cover thumbnail */}
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
+              <Image
+                src={course.thumbnail}
+                alt={course.title}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover"
+              />
+            </div>
+
+            {/* Learning Outcomes */}
+            {course.learningOutcomes.length > 0 && (
+              <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
+                <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                  What You Will Learn
+                </h2>
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {course.learningOutcomes.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                    >
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Full Course Description */}
+            <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                Course Overview
+              </h2>
+              <div className="mt-4 space-y-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-700">
+                {course.description}
+              </div>
+            </section>
+
+            {/* Curriculum */}
+            {course.curriculum.length > 0 && (
+              <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                    Course Curriculum
+                  </h2>
+                  <span className="text-xs font-medium text-slate-500">
+                    {course.curriculum.length}{" "}
+                    {course.curriculum.length === 1 ? "module" : "modules"}
+                  </span>
+                </div>
+
+                <Accordion
+                  type="multiple"
+                  defaultValue={[course.curriculum[0]?.title || "mod-0"]}
+                  className="mt-5 space-y-3"
+                >
+                  {course.curriculum.map((mod, idx) => (
+                    <AccordionItem key={idx} value={mod.title || `mod-${idx}`}>
+                      <AccordionTrigger>
+                        <span className="flex flex-col gap-0.5 text-left sm:flex-row sm:items-center sm:gap-3">
+                          <span>{mod.title}</span>
+                          {mod.duration && (
+                            <span className="text-xs font-medium text-blue-700">
+                              {mod.duration}
+                            </span>
+                          )}
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <ul className="space-y-2">
+                          {mod.topics.map((topic, tIdx) => (
+                            <li
+                              key={tIdx}
+                              className="flex items-start gap-2.5 text-sm text-slate-600"
+                            >
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                              <span>{topic}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </section>
+            )}
+
+            {/* Instructor Bio */}
+            <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                Course Instructor
+              </p>
+              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
+                {course.instructorPhoto ? (
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-blue-100 bg-slate-100 shadow-xs">
+                    <Image
+                      src={course.instructorPhoto}
+                      alt={course.instructorName}
+                      fill
+                      sizes="64px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-700 text-lg font-bold text-white">
+                    {course.instructorName
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">{course.instructorName}</h2>
+                  {course.instructorDesignation && (
+                    <p className="mt-0.5 text-sm font-medium text-blue-700">
+                      {course.instructorDesignation}
+                    </p>
+                  )}
+                  {course.instructorBio && (
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {course.instructorBio}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Right sticky enrollment card */}
+          <aside className="lg:sticky lg:top-24 lg:col-span-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.16)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Course Tuition
+              </p>
+              <p
+                className={
+                  isFree
+                    ? "mt-1 text-3xl font-extrabold text-emerald-700"
+                    : "mt-1 text-3xl font-extrabold text-slate-950"
+                }
+              >
+                {formatPrice(course.price, settings.currencySymbol)}
+              </p>
+
+              <div className="mt-6 space-y-3">
+                {enrollmentHref ? (
+                  <Button asChild size="lg" className="w-full">
+                    <a href={enrollmentHref} target="_blank" rel="noopener noreferrer">
+                      Register / Enroll Now
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
+                  </Button>
+                ) : (
+                  <Button asChild size="lg" className="w-full">
+                    <Link
+                      href={`/contact?subject=${encodeURIComponent(
+                        `Enrollment Inquiry: ${course.title}`
+                      )}`}
+                    >
+                      <Mail className="h-4 w-4" />
+                      Inquire to Enroll
+                    </Link>
+                  </Button>
+                )}
+
+                <Button asChild variant="outline" className="w-full">
+                  <Link
+                    href={`/contact?subject=${encodeURIComponent(
+                      `Question about ${course.title}`
+                    )}`}
+                  >
+                    Ask a Question
+                  </Link>
+                </Button>
+              </div>
+
+              <p className="mt-3 text-center text-xs text-slate-500">
+                {enrollmentHref
+                  ? "Redirects to the official Skill Jobs registration page."
+                  : "Contact our admissions team for the next cohort registration link."}
+              </p>
+
+              <dl className="mt-6 space-y-3.5 border-t border-slate-100 pt-5 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Category</dt>
+                  <dd className="font-semibold text-slate-900 text-right">
+                    {course.category.name}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Duration</dt>
+                  <dd className="font-semibold text-slate-900">{course.duration}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Skill Level</dt>
+                  <dd className="font-semibold text-slate-900">{course.level}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Format</dt>
+                  <dd className="font-semibold text-slate-900">{course.courseType}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Language</dt>
+                  <dd className="font-semibold text-slate-900">{course.language}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-slate-500">Status</dt>
+                  <dd>
+                    <Badge variant="success">Open</Badge>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </aside>
+        </div>
+
+        {/* Related Courses */}
+        {relatedCourses.length > 0 && (
+          <section className="mt-20 border-t border-slate-200 pt-14">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                  Keep Exploring
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  Related Courses in {course.category.name}
+                </h2>
+              </div>
+              <Link
+                href={`/courses?category=${encodeURIComponent(course.category.slug)}`}
+                className="text-sm font-semibold text-blue-700 hover:text-blue-800"
+              >
+                View all
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {relatedCourses.map((rel) => (
+                <CourseCard
+                  key={rel.id}
+                  course={rel}
+                  currencySymbol={settings.currencySymbol}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

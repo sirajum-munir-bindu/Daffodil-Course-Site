@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([email])
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  courses     Course[]
+
+  @@index([slug])
+  @@index([name])
+}
+
+model Course {
+  id               String   @id @default(uuid())
+  title            String
+  slug             String   @unique
+  shortDescription String
+  description      String   @db.Text
+  thumbnail        String
+  categoryId       String
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  instructorName        String
+  instructorDesignation String?
+  instructorBio         String?  @db.Text
+  instructorPhoto       String?
+  duration              String
+  level            String
+  courseType       String
+  price            Decimal? @db.Decimal(10, 2)
+  language         String   @default("English")
+  learningOutcomes Json
+  requirements     Json
+  targetAudience   Json
+  curriculum       Json?
+  enrollmentUrl    String?
+  isFeatured       Boolean  @default(false)
+  isPublished      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([isPublished, isFeatured])
+  @@index([isPublished, createdAt])
+  @@index([level])
+  @@index([courseType])
+  @@index([price])
+  @@index([title])
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ContactInquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead])
+  @@index([createdAt])
+}
