@@ -62,6 +62,7 @@ model Course {
   isPublished      Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  enrollments      CourseEnrollment[]
 
   @@index([categoryId])
   @@index([isPublished])
@@ -93,4 +94,20 @@ model ContactInquiry {
 
   @@index([isRead])
   @@index([createdAt])
+}
+
+model CourseEnrollment {
+  id          String   @id @default(uuid())
+  courseId    String?
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  courseTitle String
+  courseSlug  String
+  name        String
+  email       String
+  phone       String
+  createdAt   DateTime @default(now())
+
+  @@index([courseId])
+  @@index([createdAt])
+  @@index([email])
 }

@@ -113,3 +113,21 @@ export interface AdminDashboardStats {
   totalCategories: number;
   unreadInquiries: number;
 }
+
+export interface CourseEnrollmentItem {
+  id: string;
+  courseId: string | null;
+  courseTitle: string;
+  courseSlug: string;
+  name: string;
+  email: string;
+  phone: string;
+  createdAt: string;
+}
+
+export interface EnrollmentFilters {
+  q?: string;
+  courseId?: string;
+  page?: number;
+  limit?: number;
+}

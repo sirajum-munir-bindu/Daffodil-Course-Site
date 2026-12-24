@@ -70,6 +70,9 @@ export default async function AdminDashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
+            <Link href="/admin/enrollments">Enrollments</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link href="/admin/categories">Manage Categories</Link>
           </Button>
           <Button asChild>

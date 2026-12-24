@@ -140,7 +140,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
           <select
             value={searchParams.get("categoryId") || "all"}
             onChange={(e) => updateQuery({ categoryId: e.target.value })}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"
+            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -153,7 +153,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
           <select
             value={searchParams.get("status") || "all"}
             onChange={(e) => updateQuery({ status: e.target.value })}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"
+            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
           >
             <option value="all">All Status</option>
             <option value="published">Published</option>
@@ -163,7 +163,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
           <select
             value={searchParams.get("featured") || "all"}
             onChange={(e) => updateQuery({ featured: e.target.value })}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700"
+            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
           >
             <option value="all">All Courses</option>
             <option value="featured">Featured Only</option>

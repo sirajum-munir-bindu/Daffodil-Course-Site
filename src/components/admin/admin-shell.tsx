@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  ClipboardList,
   ExternalLink,
   FolderKanban,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
   { href: "/admin/courses/create", label: "Add Course", icon: PlusCircle },
   { href: "/admin/categories", label: "Categories", icon: FolderKanban },
+  { href: "/admin/enrollments", label: "Enrollments", icon: ClipboardList },
   { href: "/admin/settings", label: "Settings & Inbox", icon: Settings },
 ];
 

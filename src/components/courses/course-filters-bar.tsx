@@ -133,7 +133,7 @@ export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
             value={currentCategory}
             onChange={(e) => updateParams({ category: e.target.value })}
             disabled={isPending}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="h-9.5 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Categories</option>
             {categories.map((cat) => (
@@ -152,7 +152,7 @@ export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
             value={currentLevel}
             onChange={(e) => updateParams({ level: e.target.value })}
             disabled={isPending}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="h-9.5 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Levels</option>
             {COURSE_LEVELS.map((level) => (
@@ -171,7 +171,7 @@ export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
             value={currentType}
             onChange={(e) => updateParams({ type: e.target.value })}
             disabled={isPending}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="h-9.5 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             <option value="all">All Formats</option>
             {COURSE_TYPES.map((type) => (
@@ -190,7 +190,7 @@ export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
             value={currentPrice}
             onChange={(e) => updateParams({ price: e.target.value })}
             disabled={isPending}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="h-9.5 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             {PRICE_FILTERS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -208,7 +208,7 @@ export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
             value={currentSort}
             onChange={(e) => updateParams({ sort: e.target.value })}
             disabled={isPending}
-            className="h-9.5 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+            className="h-9.5 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

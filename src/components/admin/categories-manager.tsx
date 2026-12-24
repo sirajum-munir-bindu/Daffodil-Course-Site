@@ -293,14 +293,14 @@ export function CategoriesManager({
 
             <div className="space-y-1.5">
               <Label>Icon</Label>
-              <div className="grid grid-cols-8 gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-8">
                 {CATEGORY_ICON_OPTIONS.map((opt) => (
                   <button
                     key={opt}
                     type="button"
                     onClick={() => setIcon(opt)}
                     title={opt}
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg border transition cursor-pointer ${
+                    className={`flex h-9 w-full items-center justify-center rounded-lg border transition cursor-pointer ${
                       icon === opt
                         ? "border-blue-600 bg-blue-50 text-blue-700"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"

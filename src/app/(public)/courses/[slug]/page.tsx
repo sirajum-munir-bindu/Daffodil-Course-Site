@@ -1,11 +1,9 @@
 import {
   ArrowLeft,
-  ArrowUpRight,
   CheckCircle2,
   Clock,
   Globe,
   Layers,
-  Mail,
   MonitorPlay,
   User2,
 } from "lucide-react";
@@ -14,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseCard } from "@/components/courses/course-card";
+import { EnrollModalButton } from "@/components/courses/enroll-modal-button";
 import {
   Accordion,
   AccordionContent,
@@ -337,25 +336,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
               </p>
 
               <div className="mt-6 space-y-3">
-                {enrollmentHref ? (
-                  <Button asChild size="lg" className="w-full">
-                    <a href={enrollmentHref} target="_blank" rel="noopener noreferrer">
-                      Register / Enroll Now
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  </Button>
-                ) : (
-                  <Button asChild size="lg" className="w-full">
-                    <Link
-                      href={`/contact?subject=${encodeURIComponent(
-                        `Enrollment Inquiry: ${course.title}`
-                      )}`}
-                    >
-                      <Mail className="h-4 w-4" />
-                      Inquire to Enroll
-                    </Link>
-                  </Button>
-                )}
+                <EnrollModalButton
+                  courseId={course.id}
+                  courseTitle={course.title}
+                  enrollmentUrl={enrollmentHref}
+                />
 
                 <Button asChild variant="outline" className="w-full">
                   <Link
@@ -369,9 +354,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
               </div>
 
               <p className="mt-3 text-center text-xs text-slate-500">
-                {enrollmentHref
-                  ? "Redirects to the official Skill Jobs registration page."
-                  : "Contact our admissions team for the next cohort registration link."}
+                Submit your details and our admissions team will reach out with enrollment steps.
               </p>
 
               <dl className="mt-6 space-y-3.5 border-t border-slate-100 pt-5 text-sm">

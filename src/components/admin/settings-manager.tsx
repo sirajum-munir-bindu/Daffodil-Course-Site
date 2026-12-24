@@ -260,7 +260,7 @@ export function SettingsManager({
                     <h3 className="truncate text-sm font-bold text-slate-900">{inq.subject}</h3>
                     {!inq.isRead && <Badge variant="default">New</Badge>}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 break-words text-xs text-slate-500">
                     {inq.name} · {inq.email}
                     {inq.phone ? ` · ${inq.phone}` : ""} · {formatDate(inq.createdAt)}
                   </p>
