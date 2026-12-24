@@ -4,10 +4,24 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+function createPrismaClient() {
+  return new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
+}
+
+const cachedPrisma = globalForPrisma.prisma;
+
+// Avoid reusing a stale dev HMR client that predates newly added models (e.g. CourseEnrollment)
+const hasLatestModels =
+  cachedPrisma !== undefined &&
+  typeof (cachedPrisma as unknown as Record<string, unknown>).courseEnrollment ===
+    "object";
+
+export const prisma = hasLatestModels ? cachedPrisma : createPrismaClient();
+
+if (!hasLatestModels && cachedPrisma) {
+  void cachedPrisma.$disconnect().catch(() => {});
+}
 
 globalForPrisma.prisma = prisma;
