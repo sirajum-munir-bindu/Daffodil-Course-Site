@@ -40,7 +40,7 @@ const WHY_CHOOSE_ITEMS = [
     icon: Target,
     title: "Industry-Relevant Learning",
     description:
-      "Every curriculum is designed around current hiring requirements and tools used by modern engineering, design, and business teams.",
+      "Every curriculum is designed around current hiring requirements and tools used by automotive, EV, HVAC, renewable energy, manufacturing, and engineering teams.",
   },
   {
     icon: Layers,
@@ -87,21 +87,23 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": "EducationalOrganization",
         "@id": `${siteUrl}/#organization`,
         name: settings.brandName,
         url: siteUrl,
         logo: getAbsoluteUrl("/images/skill-jobs-logo.webp"),
         email: settings.contactEmail,
         telephone: settings.contactPhone,
+        areaServed: {
+          "@type": "Country",
+          name: "Bangladesh",
+        },
         address: {
           "@type": "PostalAddress",
           streetAddress: settings.address,
           addressCountry: "BD",
         },
-        sameAs: [
-          "https://www.linkedin.com/in/monwarul-islam-540b59452",
-        ],
+        sameAs: ["https://www.linkedin.com/in/monwarul-islam-540b59452"],
       },
       {
         "@type": "WebSite",
@@ -118,6 +120,17 @@ export default async function HomePage() {
           },
           "query-input": "required name=search_term_string",
         },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${siteUrl}/#webpage`,
+        url: siteUrl,
+        name: "Skill Jobs Courses | Daffodil Industry & Engineering Training in Bangladesh",
+        description:
+          "Discover practical, career-focused training courses from Skill Jobs, GIST & Daffodil International University (DIU) in Bangladesh.",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        about: { "@id": `${siteUrl}/#organization` },
+        inLanguage: "en",
       },
       ...(featuredCourses.length > 0
         ? [
@@ -323,7 +336,7 @@ export default async function HomePage() {
 
           {categories.length > 0 ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.slice(0, 6).map((cat, idx) => (
+              {categories.map((cat, idx) => (
                 <MotionReveal key={cat.id} delay={idx * 0.03}>
                   <CategoryCard category={cat} />
                 </MotionReveal>

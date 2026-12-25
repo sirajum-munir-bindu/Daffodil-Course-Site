@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
 import { getAllPublishedCourseSlugs } from "@/lib/queries/courses";
 import { getSiteUrl, safeExternalUrl } from "@/lib/utils";
 
@@ -21,7 +22,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
 
-  const courses = await getAllPublishedCourseSlugs();
+  const [courses, categories] = await Promise.all([
+    getAllPublishedCourseSlugs(),
+    getCategoriesWithPublishedCount(),
+  ]);
+
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .filter((cat) => cat.courseCount > 0)
+    .map((cat) => ({
+      url: `${baseUrl}/courses?category=${encodeURIComponent(cat.slug)}`,
+      lastModified: new Date(cat.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    }));
+
   const courseRoutes: MetadataRoute.Sitemap = courses.map((course) => {
     const absolutePoster = safeExternalUrl(course.thumbnail)
       ? course.thumbnail
@@ -38,5 +52,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...staticRoutes, ...courseRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...courseRoutes];
 }

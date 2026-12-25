@@ -15,7 +15,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  compress: true,
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: allowedImageHostnames.map((hostname) => ({
       protocol: "https" as const,
       hostname,

@@ -27,8 +27,9 @@ export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) 
       >
         <Image
           src={course.thumbnail}
-          alt={course.title}
+          alt={`${course.title} — ${course.category.name} course at Skill Jobs`}
           fill
+          loading="lazy"
           unoptimized={unoptimizedThumbnail}
           referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -79,8 +80,9 @@ export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) 
               <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-200">
                 <Image
                   src={course.instructorPhoto}
-                  alt={course.instructorName}
+                  alt={`${course.instructorName}, instructor for ${course.title}`}
                   fill
+                  loading="lazy"
                   unoptimized={unoptimizedInstructorPhoto}
                   referrerPolicy={
                     unoptimizedInstructorPhoto ? "no-referrer" : undefined

@@ -175,9 +175,33 @@ export default async function CourseDetailPage({ params }: PageProps) {
       {/* Hero header */}
       <section className="border-b border-slate-200 bg-slate-950 text-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-400 sm:text-sm"
+          >
+            <Link href="/" className="transition hover:text-white">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/courses" className="transition hover:text-white">
+              Courses
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href={`/courses?category=${encodeURIComponent(course.category.slug)}`}
+              className="transition hover:text-white"
+            >
+              {course.category.name}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-slate-200" aria-current="page">
+              {course.title}
+            </span>
+          </nav>
+
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to All Courses
@@ -256,11 +280,12 @@ export default async function CourseDetailPage({ params }: PageProps) {
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
               <Image
                 src={course.thumbnail}
-                alt={course.title}
+                alt={`${course.title} — ${course.category.name} course poster at Skill Jobs`}
                 fill
                 unoptimized={unoptimizedThumbnail}
                 referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
                 priority
+                fetchPriority="high"
                 sizes="(max-width: 1024px) 100vw, 66vw"
                 className="object-cover"
               />

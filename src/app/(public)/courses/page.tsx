@@ -9,21 +9,109 @@ import { Button } from "@/components/ui/button";
 import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
 import { getPublishedCourses } from "@/lib/queries/courses";
 import { getSiteSettings } from "@/lib/queries/settings";
+import { getAbsoluteUrl } from "@/lib/utils";
 import type { CourseFilters } from "@/types";
 
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "All Courses",
-  description:
-    "Browse hands-on industry and engineering courses in Bangladesh from Skill Jobs, GIST & DIU — including Automotive & EV, HVAC & MEP, Solar PV, Renewable Energy, EMS, EPC, CNC & CAD/CAM, Robotics, Lean Manufacturing, Quality Control, Procurement & Technical Sales.",
-  alternates: { canonical: "/courses" },
-};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function getSingle(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const q = getSingle(sp.q)?.trim();
+  const categorySlug = getSingle(sp.category)?.trim();
+  const level = getSingle(sp.level)?.trim();
+  const courseType = getSingle(sp.type)?.trim();
+  const priceRaw = getSingle(sp.price)?.trim();
+  const featured = getSingle(sp.featured) === "true";
+  const sortRaw = getSingle(sp.sort)?.trim();
+  const page = Math.max(1, Number(getSingle(sp.page)) || 1);
+
+  const hasNonCanonicalFilters = Boolean(
+    q ||
+      (level && level !== "all") ||
+      (courseType && courseType !== "all") ||
+      (priceRaw && priceRaw !== "all") ||
+      featured ||
+      (sortRaw && sortRaw !== "newest")
+  );
+
+  // Clean category landing page: indexable with unique title, description & canonical
+  if (categorySlug && categorySlug !== "all" && !hasNonCanonicalFilters) {
+    const categories = await getCategoriesWithPublishedCount();
+    const matched = categories.find((c) => c.slug === categorySlug);
+    if (matched) {
+      const catTitle =
+        page > 1 ? `${matched.name} Courses — Page ${page}` : `${matched.name} Courses`;
+      const catDesc =
+        matched.description?.trim() ||
+        `Explore hands-on ${matched.name} training programs offered by Skill Jobs in Bangladesh.`;
+      const canonical =
+        page > 1
+          ? `/courses?category=${encodeURIComponent(matched.slug)}&page=${page}`
+          : `/courses?category=${encodeURIComponent(matched.slug)}`;
+      return {
+        title: catTitle,
+        description: catDesc,
+        alternates: { canonical },
+        openGraph: {
+          title: `${catTitle} | Skill Jobs`,
+          description: catDesc,
+          url: getAbsoluteUrl(canonical),
+        },
+        twitter: {
+          card: "summary_large_image",
+          title: `${catTitle} | Skill Jobs`,
+          description: catDesc,
+        },
+      };
+    }
+  }
+
+  // Search or multi-filter URLs: keep crawlable (follow links) but avoid duplicate index bloat
+  if (hasNonCanonicalFilters) {
+    const title = q
+      ? `Search Courses: "${q}"`
+      : featured
+      ? "Featured Courses"
+      : "Filtered Courses";
+    return {
+      title,
+      description:
+        "Browse and filter hands-on industry and engineering courses offered by Skill Jobs in Bangladesh.",
+      alternates: { canonical: "/courses" },
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const pageTitle = page > 1 ? `All Courses — Page ${page}` : "All Courses";
+  const pageCanonical = page > 1 ? `/courses?page=${page}` : "/courses";
+  const desc =
+    "Browse hands-on industry and engineering courses in Bangladesh from Skill Jobs, GIST & DIU — including Automotive & EV, HVAC & MEP, Solar PV, Renewable Energy, EMS, EPC, CNC & CAD/CAM, Robotics, Lean Manufacturing, Quality Control, Procurement & Technical Sales.";
+
+  return {
+    title: pageTitle,
+    description: desc,
+    alternates: { canonical: pageCanonical },
+    openGraph: {
+      title: `${pageTitle} | Skill Jobs`,
+      description: desc,
+      url: getAbsoluteUrl(pageCanonical),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pageTitle} | Skill Jobs`,
+      description: desc,
+    },
+  };
 }
 
 export default async function CoursesPage({ searchParams }: { searchParams: SearchParams }) {
@@ -88,6 +176,11 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
     return qs ? `/courses?${qs}` : "/courses";
   }
 
+  const activeCategoryObj =
+    category && category !== "all"
+      ? categories.find((c) => c.slug === category)
+      : undefined;
+
   const startItem = coursesResult.total === 0 ? 0 : (coursesResult.page - 1) * coursesResult.limit + 1;
   const endItem = Math.min(coursesResult.total, coursesResult.page * coursesResult.limit);
 
@@ -97,14 +190,16 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
       <section className="border-b border-slate-200/80 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-            Skill Jobs Catalog
+            {activeCategoryObj ? "Course Category" : "Skill Jobs Catalog"}
           </p>
           <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-            Explore All Courses
+            {activeCategoryObj
+              ? `${activeCategoryObj.name} Courses`
+              : "Explore All Courses"}
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm text-slate-600 sm:text-base">
-            Search and filter our published programs by category, experience level, learning format,
-            and tuition to find the right fit for your career goals.
+            {activeCategoryObj?.description?.trim() ||
+              "Search and filter our published programs by category, experience level, learning format, and tuition to find the right fit for your career goals."}
           </p>
         </div>
       </section>
@@ -209,6 +304,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
                   <Link
                     key={p}
                     href={buildPageHref(p)}
+                    aria-current={active ? "page" : undefined}
                     className={`inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg text-sm font-semibold transition ${
                       active
                         ? "bg-blue-700 text-white shadow-xs"

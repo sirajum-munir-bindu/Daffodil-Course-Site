@@ -5,9 +5,15 @@ interface BrandLogoProps {
   className?: string;
   inverted?: boolean;
   compact?: boolean;
+  priority?: boolean;
 }
 
-export function BrandLogo({ className, inverted = false, compact = false }: BrandLogoProps) {
+export function BrandLogo({
+  className,
+  inverted = false,
+  compact = false,
+  priority = true,
+}: BrandLogoProps) {
   return (
     <span
       className={cn(
@@ -21,7 +27,7 @@ export function BrandLogo({ className, inverted = false, compact = false }: Bran
         alt="Skill Jobs"
         width={2000}
         height={583}
-        priority
+        priority={priority}
         className={cn(
           "w-auto object-contain",
           compact ? "h-7" : inverted ? "h-8" : "h-9"

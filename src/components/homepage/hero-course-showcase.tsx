@@ -119,6 +119,7 @@ export function HeroCourseShowcase({
                       unoptimizedThumbnail ? "no-referrer" : undefined
                     }
                     priority={safeIndex === 0}
+                    fetchPriority={safeIndex === 0 ? "high" : undefined}
                     sizes="(max-width: 1024px) 100vw, 460px"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />

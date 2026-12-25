@@ -18,7 +18,7 @@ export function Footer({ settings, categories }: FooterProps) {
           {/* Brand column */}
           <div className="lg:col-span-3">
             <Link href="/" className="inline-block">
-              <BrandLogo inverted />
+              <BrandLogo inverted priority={false} />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
               {settings.description}

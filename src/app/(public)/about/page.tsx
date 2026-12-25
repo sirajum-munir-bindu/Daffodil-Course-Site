@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getHomeStats } from "@/lib/queries/courses";
+import { getAbsoluteUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,18 @@ export const metadata: Metadata = {
   description:
     "Learn about Skill Jobs — part of the Daffodil Group ecosystem connecting learners with hands-on industry and engineering programs across Bangladesh.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About Skill Jobs | Daffodil Group",
+    description:
+      "Skill Jobs connects ambitious learners with practical, industry-aligned engineering training across Bangladesh.",
+    url: getAbsoluteUrl("/about"),
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Skill Jobs | Daffodil Group",
+    description:
+      "Skill Jobs connects ambitious learners with practical, industry-aligned engineering training across Bangladesh.",
+  },
 };
 
 const PILLARS = [

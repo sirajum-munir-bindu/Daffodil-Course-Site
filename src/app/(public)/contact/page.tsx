@@ -2,14 +2,27 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/shared/contact-form";
 import { getSiteSettings } from "@/lib/queries/settings";
+import { getAbsoluteUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with the Skill Jobs team for course inquiries, cohort schedules, or corporate training requests.",
+    "Get in touch with the Skill Jobs team for course inquiries, cohort schedules, industrial training, or corporate programs in Bangladesh.",
   alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact Skill Jobs",
+    description:
+      "Reach Skill Jobs for course inquiries, upcoming batches, and industry program details.",
+    url: getAbsoluteUrl("/contact"),
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Skill Jobs",
+    description:
+      "Reach Skill Jobs for course inquiries, upcoming batches, and industry program details.",
+  },
 };
 
 export default async function ContactPage({
