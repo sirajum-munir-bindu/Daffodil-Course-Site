@@ -62,8 +62,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   tagline: "Discover the Skills That Shape Your Future",
   description:
     "Skill Jobs connects ambitious learners with industry-focused training programs crafted to build practical skills, accelerate careers, and prepare talent for the modern workforce.",
-  contactEmail: "contact2@skill.jobs",
-  contactPhone: "01847334785",
+  contactEmail: "ril@daffodilvarsity.edu.bd",
+  contactPhone: "01780362222",
   address: "Daffodil Smart City",
   officeHours: "Saturday – Thursday, 9:00 AM – 6:00 PM",
   currencySymbol: "৳",

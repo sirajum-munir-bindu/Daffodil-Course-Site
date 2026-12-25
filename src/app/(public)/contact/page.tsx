@@ -68,7 +68,12 @@ export default async function ContactPage({
                   </span>
                   <div>
                     <p className="font-semibold text-slate-900">Phone</p>
-                    <p className="text-slate-600">{settings.contactPhone}</p>
+                    <a
+                      href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`}
+                      className="text-slate-600 hover:text-blue-700"
+                    >
+                      {settings.contactPhone}
+                    </a>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
