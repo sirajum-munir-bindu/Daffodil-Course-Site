@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { serializeCareerFramework } from "@/lib/career-framework";
 import {
   getDemoCourseBySlug,
   getDemoFeaturedCourses,
@@ -42,6 +43,12 @@ const courseCardSelect = {
       slug: true,
     },
   },
+  careerFramework: {
+    select: {
+      completedSectionsCount: true,
+      needsReviewCount: true,
+    },
+  },
 } satisfies Prisma.CourseSelect;
 
 type RawCourseCard = Prisma.CourseGetPayload<{ select: typeof courseCardSelect }>;
@@ -65,6 +72,11 @@ function serializeCourseCard(course: RawCourseCard): CourseCardData {
     isFeatured: course.isFeatured,
     isPublished: course.isPublished,
     createdAt: course.createdAt.toISOString(),
+    careerCompletion: {
+      completed: course.careerFramework?.completedSectionsCount ?? 0,
+      total: 6,
+      needsReview: course.careerFramework?.needsReviewCount ?? 0,
+    },
   };
 }
 
@@ -250,6 +262,7 @@ export async function getCourseBySlug(slug: string, includeDraft = false): Promi
             slug: true,
           },
         },
+        careerFramework: true,
       },
     });
   } catch {
@@ -257,6 +270,8 @@ export async function getCourseBySlug(slug: string, includeDraft = false): Promi
   }
 
   if (!course) return null;
+
+  const careerFramework = serializeCareerFramework(course.careerFramework);
 
   return {
     id: course.id,
@@ -284,6 +299,12 @@ export async function getCourseBySlug(slug: string, includeDraft = false): Promi
     isPublished: course.isPublished,
     createdAt: course.createdAt.toISOString(),
     updatedAt: course.updatedAt.toISOString(),
+    careerFramework,
+    careerCompletion: {
+      completed: careerFramework?.completedSectionsCount ?? 0,
+      total: 6,
+      needsReview: careerFramework?.needsReviewCount ?? 0,
+    },
   };
 }
 
@@ -324,10 +345,13 @@ export async function getAdminCourseById(id: string): Promise<CourseDetailData |
           slug: true,
         },
       },
+      careerFramework: true,
     },
   });
 
   if (!course) return null;
+
+  const careerFramework = serializeCareerFramework(course.careerFramework);
 
   return {
     id: course.id,
@@ -355,6 +379,12 @@ export async function getAdminCourseById(id: string): Promise<CourseDetailData |
     isPublished: course.isPublished,
     createdAt: course.createdAt.toISOString(),
     updatedAt: course.updatedAt.toISOString(),
+    careerFramework,
+    careerCompletion: {
+      completed: careerFramework?.completedSectionsCount ?? 0,
+      total: 6,
+      needsReview: careerFramework?.needsReviewCount ?? 0,
+    },
   };
 }
 
@@ -442,6 +472,8 @@ export async function getAdminDashboardStats() {
     featuredCourses,
     totalCategories,
     unreadInquiries,
+    incompleteCareerCourses,
+    publishedIncompleteCareerCourses,
   ] = await Promise.all([
     prisma.course.count(),
     prisma.course.count({ where: { isPublished: true } }),
@@ -449,6 +481,23 @@ export async function getAdminDashboardStats() {
     prisma.course.count({ where: { isFeatured: true } }),
     prisma.category.count(),
     prisma.contactInquiry.count({ where: { isRead: false } }),
+    prisma.course.count({
+      where: {
+        OR: [
+          { careerFramework: { is: null } },
+          { careerFramework: { is: { completedSectionsCount: { lt: 6 } } } },
+        ],
+      },
+    }),
+    prisma.course.count({
+      where: {
+        isPublished: true,
+        OR: [
+          { careerFramework: { is: null } },
+          { careerFramework: { is: { completedSectionsCount: { lt: 6 } } } },
+        ],
+      },
+    }),
   ]);
 
   return {
@@ -458,5 +507,7 @@ export async function getAdminDashboardStats() {
     featuredCourses,
     totalCategories,
     unreadInquiries,
+    incompleteCareerCourses,
+    publishedIncompleteCareerCourses,
   };
 }

@@ -2,6 +2,14 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
+import {
+  serializeCareerFramework,
+  validateCareerFrameworkForPublish,
+} from "@/lib/career-framework";
+import {
+  buildCareerFrameworkDbPayload,
+  toNormalizedFrameworkData,
+} from "@/lib/career-framework-db";
 import { prisma } from "@/lib/prisma";
 import { getAdminCourseById } from "@/lib/queries/courses";
 import { coursePatchSchema } from "@/lib/validations/course";
@@ -33,7 +41,12 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     const existing = await prisma.course.findUnique({
       where: { id },
-      select: { id: true, slug: true },
+      select: {
+        id: true,
+        slug: true,
+        isPublished: true,
+        careerFramework: true,
+      },
     });
     if (!existing) {
       return NextResponse.json({ error: "Course not found." }, { status: 404 });
@@ -52,6 +65,29 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const data = parsed.data;
+    const incomingFramework = data.careerFramework
+      ? toNormalizedFrameworkData(data.careerFramework)
+      : undefined;
+
+    // Enforce completion validation whenever transitioning a draft course to published.
+    // Existing already-published courses are not forced offline so legacy courses stay live
+    // while admins complete their six Career Value sections.
+    if (!existing.isPublished && data.isPublished === true) {
+      const frameworkToCheck =
+        incomingFramework ?? serializeCareerFramework(existing.careerFramework);
+      const validation = validateCareerFrameworkForPublish(frameworkToCheck);
+      if (!validation.valid) {
+        return NextResponse.json(
+          {
+            error:
+              validation.errors[0] ||
+              "Complete all six Career Value sections before publishing this course.",
+            validationErrors: validation.errors,
+          },
+          { status: 400 }
+        );
+      }
+    }
     if (data.categoryId) {
       const cat = await prisma.category.findUnique({
         where: { id: data.categoryId },
@@ -91,10 +127,26 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (data.isFeatured !== undefined) updateData.isFeatured = data.isFeatured;
     if (data.isPublished !== undefined) updateData.isPublished = data.isPublished;
 
-    const updated = await prisma.course.update({
-      where: { id },
-      data: updateData,
-      include: { category: { select: { id: true, name: true, slug: true } } },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (incomingFramework) {
+        const fwPayload = buildCareerFrameworkDbPayload(incomingFramework);
+        await tx.courseCareerFramework.upsert({
+          where: { courseId: id },
+          create: { courseId: id, ...fwPayload },
+          update: fwPayload,
+        });
+      }
+
+      return tx.course.update({
+        where: { id },
+        data: updateData,
+        include: {
+          category: { select: { id: true, name: true, slug: true } },
+          careerFramework: {
+            select: { completedSectionsCount: true, needsReviewCount: true },
+          },
+        },
+      });
     });
 
     revalidatePath("/");

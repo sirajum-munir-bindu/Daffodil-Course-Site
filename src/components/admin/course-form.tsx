@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
+import { CareerFrameworkEditor } from "@/components/admin/career-framework-editor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,9 +27,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  createEmptyCareerFramework,
+  getCareerCompletionSummary,
+  validateCareerFrameworkForPublish,
+} from "@/lib/career-framework";
 import { COURSE_LANGUAGES, COURSE_LEVELS, COURSE_TYPES } from "@/lib/constants";
 import { formatPrice, slugify } from "@/lib/utils";
-import type { CategoryWithCount, CourseDetailData, CurriculumModule } from "@/types";
+import type {
+  CategoryWithCount,
+  CourseCareerFrameworkData,
+  CourseDetailData,
+  CurriculumModule,
+} from "@/types";
 
 interface CourseFormProps {
   mode: "create" | "edit";
@@ -92,6 +103,13 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
       ? initialCourse.curriculum
       : []
   );
+  const [careerFramework, setCareerFramework] = useState<CourseCareerFrameworkData>(
+    initialCourse?.careerFramework ?? createEmptyCareerFramework()
+  );
+
+  const careerSummary = getCareerCompletionSummary(careerFramework);
+  const isPublishingNewOrDraft =
+    isPublished && !(mode === "edit" && initialCourse?.isPublished);
 
   function handleTitleChange(val: string) {
     setTitle(val);
@@ -212,6 +230,59 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
+
+    const cleanedCareerFramework: CourseCareerFrameworkData = {
+      ...careerFramework,
+      jobMarket: {
+        ...careerFramework.jobMarket,
+        bullets: careerFramework.jobMarket.bullets.map((b) => b.trim()).filter(Boolean),
+        sources: careerFramework.jobMarket.sources?.filter((s) => s.label.trim().length > 0),
+      },
+      skillsOutcomes: {
+        ...careerFramework.skillsOutcomes,
+        bullets: careerFramework.skillsOutcomes.bullets.map((b) => b.trim()).filter(Boolean),
+      },
+      daffodilEcosystem: {
+        ...careerFramework.daffodilEcosystem,
+        bullets: careerFramework.daffodilEcosystem.bullets.map((b) => b.trim()).filter(Boolean),
+      },
+      placementService: {
+        ...careerFramework.placementService,
+        bullets: careerFramework.placementService.bullets.map((b) => b.trim()).filter(Boolean),
+      },
+      globalMarketSkillGap: {
+        ...careerFramework.globalMarketSkillGap,
+        bullets: careerFramework.globalMarketSkillGap.bullets
+          .map((b) => b.trim())
+          .filter(Boolean),
+        subSections: careerFramework.globalMarketSkillGap.subSections?.map((sub) => ({
+          ...sub,
+          bullets: sub.bullets.map((b) => b.trim()).filter(Boolean),
+        })),
+        sources: careerFramework.globalMarketSkillGap.sources?.filter(
+          (s) => s.label.trim().length > 0
+        ),
+      },
+      higherStudies: {
+        ...careerFramework.higherStudies,
+        bullets: careerFramework.higherStudies.bullets.map((b) => b.trim()).filter(Boolean),
+        sources: careerFramework.higherStudies.sources?.filter(
+          (s) => s.label.trim().length > 0
+        ),
+      },
+    };
+
+    if (isPublishingNewOrDraft) {
+      const validation = validateCareerFrameworkForPublish(cleanedCareerFramework);
+      if (!validation.valid) {
+        const message = validation.errors[0] || "Complete all six Career Value sections before publishing.";
+        setErrorMsg(message);
+        toast.error(message);
+        document.getElementById("career-value-editor")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+
     setSubmitting(true);
 
     const payload = {
@@ -243,6 +314,7 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
       enrollmentUrl: enrollmentUrl.trim(),
       isFeatured,
       isPublished,
+      careerFramework: cleanedCareerFramework,
     };
 
     try {
@@ -627,10 +699,21 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
             <div className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 p-3.5">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Published</p>
-                <p className="text-xs text-slate-500">Visible on the public catalog</p>
+                <p className="text-xs text-slate-500">
+                  {careerSummary.isReadyToPublish
+                    ? "Visible on the public catalog (6/6 ready)"
+                    : `Requires 6/6 Career Value sections (${careerSummary.completed}/6 done)`}
+                </p>
               </div>
               <Switch checked={isPublished} onCheckedChange={setIsPublished} />
             </div>
+
+            {isPublishingNewOrDraft && !careerSummary.isReadyToPublish && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Complete and validate all 6 Career Value sections below before publishing, or
+                turn off &ldquo;Published&rdquo; to save as a draft.
+              </p>
+            )}
 
             <div className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 p-3.5">
               <div>
@@ -871,6 +954,28 @@ export function CourseForm({ mode, categories, initialCourse }: CourseFormProps)
           </section>
         </div>
       </div>
+
+      {/* Mandatory Six Career Value Sections & SEO Editor */}
+      <CareerFrameworkEditor
+        courseId={mode === "edit" ? initialCourse?.id : undefined}
+        value={careerFramework}
+        onChange={setCareerFramework}
+        isCoursePublished={mode === "edit" && Boolean(initialCourse?.isPublished)}
+        courseContext={{
+          title,
+          shortDescription,
+          description,
+          categoryName: selectedCategoryName,
+          duration,
+          level,
+          courseType,
+          language,
+          learningOutcomes,
+          requirements,
+          targetAudience,
+          curriculum,
+        }}
+      />
 
       {/* Live Preview Dialog */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>

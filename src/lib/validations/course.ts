@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { courseCareerFrameworkSchema } from "@/lib/validations/career-framework";
 import { isValidImageUrl, safeExternalUrl } from "@/lib/utils";
 
 export const curriculumModuleSchema = z.object({
@@ -84,6 +85,7 @@ export const courseSchema = z.object({
     }),
   isFeatured: z.boolean().default(false),
   isPublished: z.boolean().default(false),
+  careerFramework: courseCareerFrameworkSchema.optional(),
 });
 
 export const coursePatchSchema = courseSchema.partial();

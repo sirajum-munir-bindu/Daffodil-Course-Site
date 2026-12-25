@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CareerValueSections } from "@/components/courses/career-value-sections";
 import { CourseCard } from "@/components/courses/course-card";
 import { EnrollModalButton } from "@/components/courses/enroll-modal-button";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { collectAllSeoKeywords } from "@/lib/career-framework";
 import { shouldSkipImageOptimization } from "@/lib/image-hosts";
 import { getCourseBySlug, getRelatedCourses } from "@/lib/queries/courses";
 import { getSiteSettings } from "@/lib/queries/settings";
@@ -39,21 +41,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Course Not Found" };
   }
   const canonicalUrl = getAbsoluteUrl(`/courses/${course.slug}`);
+  const seo = course.careerFramework?.seo;
+  const metaTitle = seo?.seoMetaTitle?.trim() || course.title;
+  const metaDescription = seo?.seoMetaDescription?.trim() || course.shortDescription;
+  const keywords = collectAllSeoKeywords(seo);
+
   return {
-    title: course.title,
-    description: course.shortDescription,
+    title: metaTitle,
+    description: metaDescription,
+    ...(keywords.length > 0 ? { keywords } : {}),
     alternates: { canonical: canonicalUrl },
     openGraph: {
       type: "article",
-      title: `${course.title} | Skill Jobs`,
-      description: course.shortDescription,
+      title: `${metaTitle} | Skill Jobs`,
+      description: metaDescription,
       url: canonicalUrl,
       images: [{ url: course.thumbnail, alt: course.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${course.title} | Skill Jobs`,
-      description: course.shortDescription,
+      title: `${metaTitle} | Skill Jobs`,
+      description: metaDescription,
       images: [course.thumbnail],
     },
   };
@@ -77,12 +85,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
   const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
     course.instructorPhoto
   );
+  const seoKeywords = collectAllSeoKeywords(course.careerFramework?.seo);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
     name: course.title,
-    description: course.shortDescription,
+    description: course.careerFramework?.seo?.seoMetaDescription?.trim() || course.shortDescription,
+    ...(seoKeywords.length > 0 ? { keywords: seoKeywords.join(", ") } : {}),
     provider: {
       "@type": "Organization",
       name: settings.brandName,
@@ -270,6 +280,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   ))}
                 </Accordion>
               </section>
+            )}
+
+            {/* Six Career Value Sections */}
+            {course.careerFramework && (
+              <CareerValueSections careerFramework={course.careerFramework} />
             )}
 
             {/* Instructor Bio */}

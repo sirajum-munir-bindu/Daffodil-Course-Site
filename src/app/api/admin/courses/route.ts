@@ -2,6 +2,14 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
+import {
+  createEmptyCareerFramework,
+  validateCareerFrameworkForPublish,
+} from "@/lib/career-framework";
+import {
+  buildCareerFrameworkDbPayload,
+  toNormalizedFrameworkData,
+} from "@/lib/career-framework-db";
 import { prisma } from "@/lib/prisma";
 import { getAdminCourses } from "@/lib/queries/courses";
 import { courseSchema } from "@/lib/validations/course";
@@ -58,6 +66,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Selected category does not exist." }, { status: 400 });
     }
 
+    const frameworkData = data.careerFramework
+      ? toNormalizedFrameworkData(data.careerFramework)
+      : createEmptyCareerFramework();
+
+    if (data.isPublished) {
+      const validation = validateCareerFrameworkForPublish(frameworkData);
+      if (!validation.valid) {
+        return NextResponse.json(
+          {
+            error:
+              validation.errors[0] ||
+              "All six Career Value sections must be completed before publishing.",
+            validationErrors: validation.errors,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const course = await prisma.course.create({
       data: {
         title: data.title,
@@ -82,9 +109,15 @@ export async function POST(request: Request) {
         enrollmentUrl: data.enrollmentUrl || null,
         isFeatured: data.isFeatured,
         isPublished: data.isPublished,
+        careerFramework: {
+          create: buildCareerFrameworkDbPayload(frameworkData),
+        },
       },
       include: {
         category: { select: { id: true, name: true, slug: true } },
+        careerFramework: {
+          select: { completedSectionsCount: true, needsReviewCount: true },
+        },
       },
     });
 

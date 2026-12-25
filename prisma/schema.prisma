@@ -63,6 +63,7 @@ model Course {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   enrollments      CourseEnrollment[]
+  careerFramework  CourseCareerFramework?
 
   @@index([categoryId])
   @@index([isPublished])
@@ -110,4 +111,30 @@ model CourseEnrollment {
   @@index([courseId])
   @@index([createdAt])
   @@index([email])
+}
+
+model CourseCareerFramework {
+  id                     String   @id @default(uuid())
+  courseId               String   @unique
+  course                 Course   @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  jobMarket              Json?
+  skillsOutcomes         Json?
+  daffodilEcosystem      Json?
+  placementService       Json?
+  globalMarketSkillGap   Json?
+  higherStudies          Json?
+  primaryKeyword         String?
+  secondaryKeywords      Json?
+  relatedKeywords        Json?
+  longTailKeywords       Json?
+  hashtags               Json?
+  seoMetaTitle           String?
+  seoMetaDescription     String?  @db.Text
+  completedSectionsCount Int      @default(0)
+  needsReviewCount       Int      @default(0)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([completedSectionsCount])
+  @@index([needsReviewCount])
 }

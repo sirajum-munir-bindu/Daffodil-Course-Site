@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -83,6 +84,37 @@ export default async function AdminDashboardPage() {
           </Button>
         </div>
       </div>
+
+      {/* Completion warning banner for courses missing the 6 Career Value sections */}
+      {stats.incompleteCareerCourses > 0 && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-5 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-amber-950">
+                {stats.incompleteCareerCourses}{" "}
+                {stats.incompleteCareerCourses === 1 ? "course needs" : "courses need"}{" "}
+                Career Value sections completed
+              </p>
+              <p className="mt-0.5 text-xs text-amber-800">
+                {stats.publishedIncompleteCareerCourses > 0
+                  ? `${stats.publishedIncompleteCareerCourses} existing published ${
+                      stats.publishedIncompleteCareerCourses === 1 ? "course is" : "courses are"
+                    } live but still missing required sections (01–06). New drafts cannot be published until all 6 sections are validated.`
+                  : "Complete all 6 Career Value & Industry Opportunities sections before publishing draft courses."}
+              </p>
+            </div>
+          </div>
+          <Button asChild size="sm" variant="outline" className="shrink-0 border-amber-300 bg-white text-amber-900 hover:bg-amber-100">
+            <Link href="/admin/courses">
+              Review Courses
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {/* KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

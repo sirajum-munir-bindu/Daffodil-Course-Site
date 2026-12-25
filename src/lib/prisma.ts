@@ -12,10 +12,12 @@ function createPrismaClient() {
 
 const cachedPrisma = globalForPrisma.prisma;
 
-// Avoid reusing a stale dev HMR client that predates newly added models (e.g. CourseEnrollment)
+// Avoid reusing a stale dev HMR client that predates newly added models
 const hasLatestModels =
   cachedPrisma !== undefined &&
   typeof (cachedPrisma as unknown as Record<string, unknown>).courseEnrollment ===
+    "object" &&
+  typeof (cachedPrisma as unknown as Record<string, unknown>).courseCareerFramework ===
     "object";
 
 export const prisma = hasLatestModels ? cachedPrisma : createPrismaClient();

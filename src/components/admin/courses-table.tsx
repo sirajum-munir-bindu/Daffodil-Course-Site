@@ -213,6 +213,20 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
                       {course.isPublished ? "Published" : "Draft"}
                     </Badge>
                   </button>
+                  <Link href={`/admin/courses/${course.id}/edit#career-value-editor`}>
+                    <Badge
+                      variant={
+                        (course.careerCompletion?.completed ?? 0) === 6
+                          ? "success"
+                          : (course.careerCompletion?.needsReview ?? 0) > 0 ||
+                            course.isPublished
+                          ? "warning"
+                          : "secondary"
+                      }
+                    >
+                      Career {course.careerCompletion?.completed ?? 0}/6
+                    </Badge>
+                  </Link>
                   <button
                     type="button"
                     disabled={busyId === course.id}
@@ -279,6 +293,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
                 <th className="px-5 py-3.5">Course</th>
                 <th className="px-4 py-3.5">Category</th>
                 <th className="px-4 py-3.5">Tuition</th>
+                <th className="px-4 py-3.5">Career Value</th>
                 <th className="px-4 py-3.5">Status</th>
                 <th className="px-4 py-3.5">Featured</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
@@ -316,6 +331,32 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
 
                   <td className="px-4 py-4 text-xs font-semibold text-slate-800">
                     {formatPrice(course.price, currencySymbol)}
+                  </td>
+
+                  <td className="px-4 py-4">
+                    <Link
+                      href={`/admin/courses/${course.id}/edit#career-value-editor`}
+                      className="inline-flex flex-col gap-1"
+                      title="Edit 6 Career Value sections"
+                    >
+                      <Badge
+                        variant={
+                          (course.careerCompletion?.completed ?? 0) === 6
+                            ? "success"
+                            : (course.careerCompletion?.needsReview ?? 0) > 0 ||
+                              course.isPublished
+                            ? "warning"
+                            : "secondary"
+                        }
+                      >
+                        {course.careerCompletion?.completed ?? 0}/6 Done
+                      </Badge>
+                      {(course.careerCompletion?.needsReview ?? 0) > 0 && (
+                        <span className="text-[11px] font-medium text-amber-700">
+                          {course.careerCompletion?.needsReview} to review
+                        </span>
+                      )}
+                    </Link>
                   </td>
 
                   <td className="px-4 py-4">
@@ -378,7 +419,7 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
 
               {data.items.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-14 text-center">
+                  <td colSpan={7} className="px-6 py-14 text-center">
                     <p className="text-sm font-medium text-slate-700">No courses found</p>
                     <p className="mt-1 text-xs text-slate-500">
                       Try adjusting filters or create a new course.

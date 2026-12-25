@@ -19,6 +19,80 @@ export interface CategoryWithCount extends CategorySummary {
   updatedAt: string;
 }
 
+export type CareerSectionStatus =
+  | "not_started"
+  | "in_progress"
+  | "completed"
+  | "needs_review";
+
+export type CareerSectionKey =
+  | "jobMarket"
+  | "skillsOutcomes"
+  | "daffodilEcosystem"
+  | "placementService"
+  | "globalMarketSkillGap"
+  | "higherStudies";
+
+export interface CareerSectionSource {
+  label: string;
+  url?: string;
+  date?: string;
+  note?: string;
+}
+
+export interface CareerSubSection {
+  heading: string;
+  content: string;
+  bullets: string[];
+}
+
+export interface CareerSectionData {
+  title: string;
+  summary: string;
+  content: string;
+  bullets: string[];
+  keywords: string[];
+  status: CareerSectionStatus;
+  subSections?: CareerSubSection[];
+  sources?: CareerSectionSource[];
+  needsVerification?: boolean;
+  verificationNotes?: string;
+  aiGenerated?: boolean;
+  updatedAt?: string;
+}
+
+export interface CourseSeoData {
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  relatedKeywords: string[];
+  longTailKeywords: string[];
+  hashtags: string[];
+  seoMetaTitle: string;
+  seoMetaDescription: string;
+}
+
+export interface CareerCompletionSummary {
+  completed: number;
+  total: number;
+  needsReview: number;
+  inProgress: number;
+  notStarted: number;
+  isReadyToPublish: boolean;
+}
+
+export interface CourseCareerFrameworkData {
+  jobMarket: CareerSectionData;
+  skillsOutcomes: CareerSectionData;
+  daffodilEcosystem: CareerSectionData;
+  placementService: CareerSectionData;
+  globalMarketSkillGap: CareerSectionData;
+  higherStudies: CareerSectionData;
+  seo: CourseSeoData;
+  completedSectionsCount: number;
+  needsReviewCount: number;
+  updatedAt?: string;
+}
+
 export interface CourseCardData {
   id: string;
   title: string;
@@ -41,6 +115,11 @@ export interface CourseCardData {
   isFeatured: boolean;
   isPublished: boolean;
   createdAt: string;
+  careerCompletion?: {
+    completed: number;
+    total: number;
+    needsReview: number;
+  };
 }
 
 export interface CourseDetailData extends CourseCardData {
@@ -52,6 +131,7 @@ export interface CourseDetailData extends CourseCardData {
   curriculum: CurriculumModule[];
   enrollmentUrl: string | null;
   updatedAt: string;
+  careerFramework?: CourseCareerFrameworkData | null;
 }
 
 export interface CourseFilters {
@@ -112,6 +192,8 @@ export interface AdminDashboardStats {
   featuredCourses: number;
   totalCategories: number;
   unreadInquiries: number;
+  incompleteCareerCourses: number;
+  publishedIncompleteCareerCourses: number;
 }
 
 export interface CourseEnrollmentItem {
