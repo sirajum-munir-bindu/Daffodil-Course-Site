@@ -17,7 +17,12 @@ import type { CourseCareerFrameworkData } from "../src/types";
 const prisma = new PrismaClient();
 const NOW = new Date().toISOString();
 
-const FRAMEWORK_DATA: Record<string, CourseCareerFrameworkData> = {
+type SeedFrameworkInput = Omit<
+  CourseCareerFrameworkData,
+  "completedSectionsCount" | "needsReviewCount"
+>;
+
+const FRAMEWORK_DATA: Record<string, SeedFrameworkInput> = {
   "certified-automobile-maintenance-engineer": {
     jobMarket: {
       title: "Where Can This Course Take Your Career?",
@@ -1456,11 +1461,17 @@ async function main() {
   let updatedCount = 0;
 
   for (const course of courses) {
-    const framework = FRAMEWORK_DATA[course.slug];
-    if (!framework) {
+    const seedInput = FRAMEWORK_DATA[course.slug];
+    if (!seedInput) {
       console.warn(`No sample data defined for slug: ${course.slug} (skipped)`);
       continue;
     }
+
+    const framework: CourseCareerFrameworkData = {
+      ...seedInput,
+      completedSectionsCount: 6,
+      needsReviewCount: 0,
+    };
 
     const validation = validateCareerFrameworkForPublish(framework);
     if (!validation.valid) {
