@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  Download,
   Globe,
   Layers,
   MonitorPlay,
@@ -178,6 +179,21 @@ export default async function CourseDetailPage({ params }: PageProps) {
                   <Globe className="h-4 w-4 text-blue-400" />
                   {course.language}
                 </span>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button
+                  asChild
+                  className="bg-blue-600 text-white hover:bg-blue-500 shadow-sm"
+                >
+                  <a
+                    href={`/api/courses/${encodeURIComponent(course.slug)}/curriculum`}
+                    download={`${course.slug}-curriculum.pdf`}
+                  >
+                    <Download className="h-4 w-4" />
+                    Curriculum
+                  </a>
+                </Button>
               </div>
             </div>
           </div>
