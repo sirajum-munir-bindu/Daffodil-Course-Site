@@ -854,8 +854,16 @@ export function getDemoRelatedCourses(
     .map(toCardData);
 }
 
-export function getDemoPublishedCourseSlugs(): Array<{ slug: string; updatedAt: Date }> {
+export function getDemoPublishedCourseSlugs(): Array<{
+  slug: string;
+  updatedAt: Date;
+  thumbnail: string;
+}> {
   return getBuiltCourses()
     .filter((course) => course.isPublished)
-    .map((course) => ({ slug: course.slug, updatedAt: new Date(course.updatedAt) }));
+    .map((course) => ({
+      slug: course.slug,
+      updatedAt: new Date(course.updatedAt),
+      thumbnail: course.thumbnail,
+    }));
 }

@@ -448,7 +448,9 @@ export async function getAdminCourses(options: {
   };
 }
 
-export async function getAllPublishedCourseSlugs(): Promise<Array<{ slug: string; updatedAt: Date }>> {
+export async function getAllPublishedCourseSlugs(): Promise<
+  Array<{ slug: string; updatedAt: Date; thumbnail: string }>
+> {
   if (!process.env.DATABASE_URL) {
     return getDemoPublishedCourseSlugs();
   }
@@ -456,7 +458,7 @@ export async function getAllPublishedCourseSlugs(): Promise<Array<{ slug: string
   try {
     return await prisma.course.findMany({
       where: { isPublished: true },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, thumbnail: true },
       orderBy: { updatedAt: "desc" },
     });
   } catch {

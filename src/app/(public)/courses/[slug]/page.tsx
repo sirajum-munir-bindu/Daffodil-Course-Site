@@ -27,7 +27,7 @@ import { collectAllSeoKeywords } from "@/lib/career-framework";
 import { shouldSkipImageOptimization } from "@/lib/image-hosts";
 import { getCourseBySlug, getRelatedCourses } from "@/lib/queries/courses";
 import { getSiteSettings } from "@/lib/queries/settings";
-import { formatPrice, getAbsoluteUrl, safeExternalUrl } from "@/lib/utils";
+import { formatPrice, getAbsoluteUrl, getSiteUrl, safeExternalUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -88,34 +88,81 @@ export default async function CourseDetailPage({ params }: PageProps) {
   );
   const seoKeywords = collectAllSeoKeywords(course.careerFramework?.seo);
 
+  const canonicalUrl = getAbsoluteUrl(`/courses/${course.slug}`);
+  const siteUrl = getSiteUrl();
+  const absoluteThumbnail = safeExternalUrl(course.thumbnail)
+    ? course.thumbnail
+    : getAbsoluteUrl(course.thumbnail);
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Course",
-    name: course.title,
-    description: course.careerFramework?.seo?.seoMetaDescription?.trim() || course.shortDescription,
-    ...(seoKeywords.length > 0 ? { keywords: seoKeywords.join(", ") } : {}),
-    provider: {
-      "@type": "Organization",
-      name: settings.brandName,
-      sameAs: getAbsoluteUrl("/"),
-    },
-    instructor: {
-      "@type": "Person",
-      name: course.instructorName,
-    },
-    inLanguage: course.language,
-    educationalLevel: course.level,
-    ...(course.price !== null
-      ? {
-          offers: {
-            "@type": "Offer",
-            price: course.price,
-            priceCurrency: "BDT",
-            availability: "https://schema.org/InStock",
-            url: enrollmentHref || getAbsoluteUrl(`/courses/${course.slug}`),
+    "@graph": [
+      {
+        "@type": "Course",
+        name: course.title,
+        url: canonicalUrl,
+        image: absoluteThumbnail,
+        description:
+          course.careerFramework?.seo?.seoMetaDescription?.trim() ||
+          course.shortDescription,
+        ...(seoKeywords.length > 0 ? { keywords: seoKeywords.join(", ") } : {}),
+        provider: {
+          "@type": "Organization",
+          name: settings.brandName,
+          url: siteUrl,
+          sameAs: siteUrl,
+        },
+        instructor: {
+          "@type": "Person",
+          name: course.instructorName,
+        },
+        inLanguage: course.language,
+        educationalLevel: course.level,
+        courseMode: course.courseType,
+        ...(course.price !== null
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: course.price,
+                priceCurrency: "BDT",
+                availability: "https://schema.org/InStock",
+                url: enrollmentHref || canonicalUrl,
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteUrl,
           },
-        }
-      : {}),
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Courses",
+            item: getAbsoluteUrl("/courses"),
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: course.category.name,
+            item: getAbsoluteUrl(
+              `/courses?category=${encodeURIComponent(course.category.slug)}`
+            ),
+          },
+          {
+            "@type": "ListItem",
+            position: 4,
+            name: course.title,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (

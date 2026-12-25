@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "About Skill Jobs",
   description:
-    "Learn about Skill Jobs' mission to bridge education and industry with practical, career-focused training programs.",
+    "Learn about Skill Jobs — part of the Daffodil Group ecosystem connecting learners with hands-on industry and engineering programs across Bangladesh.",
   alternates: { canonical: "/about" },
 };
 

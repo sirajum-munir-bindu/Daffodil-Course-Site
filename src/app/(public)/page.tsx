@@ -10,6 +10,7 @@ import {
   Target,
   Users2,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryCard } from "@/components/courses/category-card";
 import { CourseCard } from "@/components/courses/course-card";
@@ -20,8 +21,19 @@ import { Button } from "@/components/ui/button";
 import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
 import { getFeaturedCourses, getHomeStats } from "@/lib/queries/courses";
 import { getSiteSettings } from "@/lib/queries/settings";
+import { getAbsoluteUrl, getSiteUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: {
+    absolute:
+      "Skill Jobs Courses | Daffodil Industry & Engineering Training in Bangladesh",
+  },
+  description:
+    "Discover practical, career-focused training courses from Skill Jobs, GIST & Daffodil International University (DIU) in Bangladesh: Automotive & EV, HVAC & MEP, Solar PV, Renewable Energy, EMS, EPC, CNC & CAD/CAM, Robotics, Lean Manufacturing, Quality Control, Procurement & Technical Sales.",
+  alternates: { canonical: "/" },
+};
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -70,8 +82,67 @@ export default async function HomePage() {
     getSiteSettings(),
   ]);
 
+  const siteUrl = getSiteUrl();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: settings.brandName,
+        url: siteUrl,
+        logo: getAbsoluteUrl("/images/skill-jobs-logo.webp"),
+        email: settings.contactEmail,
+        telephone: settings.contactPhone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: settings.address,
+          addressCountry: "BD",
+        },
+        sameAs: [
+          "https://www.linkedin.com/in/monwarul-islam-540b59452",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "Skill Jobs Courses",
+        url: siteUrl,
+        publisher: { "@id": `${siteUrl}/#organization` },
+        inLanguage: ["en", "bn"],
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${siteUrl}/courses?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      ...(featuredCourses.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: "Featured Skill Jobs Courses",
+              numberOfItems: featuredCourses.length,
+              itemListElement: featuredCourses.map((course, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: course.title,
+                url: getAbsoluteUrl(`/courses/${course.slug}`),
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-slate-50 via-white to-white">
         <div className="pointer-events-none absolute inset-0 bg-subtle-grid opacity-70" />

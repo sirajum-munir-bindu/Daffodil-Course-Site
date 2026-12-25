@@ -60,13 +60,22 @@ export function formatDate(dateInput: string | Date): string {
   }).format(date);
 }
 
+export const CANONICAL_SITE_URL = "https://daffodilcourses.skilljobsnfc.com";
+
 export function getSiteUrl(): string {
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  if (envUrl && envUrl.trim()) {
-    return envUrl.trim().replace(/\/+$/, "");
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (envUrl) {
+    const cleaned = envUrl.replace(/\/+$/, "");
+    // Never leak localhost into production canonicals, sitemap, or robots.txt
+    if (
+      process.env.NODE_ENV !== "production" ||
+      !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleaned)
+    ) {
+      return cleaned;
+    }
   }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
+  if (process.env.NODE_ENV === "production") {
+    return CANONICAL_SITE_URL;
   }
   return "http://localhost:3000";
 }

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Course Categories",
   description:
-    "Explore all training categories at Skill Jobs including technology, data, design, marketing, business, and cloud security.",
+    "Explore training categories at Skill Jobs including Automotive & EV Engineering, HVAC & MEP, Renewable Energy & Solar, Industrial Sales & Procurement, Plastic & Polymer, Materials Testing & QC, Precision CNC, Lean Operations, and Automation & Robotics.",
   alternates: { canonical: "/categories" },
 };
 

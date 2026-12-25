@@ -12,34 +12,78 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 const siteUrl = getSiteUrl();
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "Skill Jobs Courses",
   title: {
-    default: "Skill Jobs | Discover the Skills That Shape Your Future",
+    default: "Skill Jobs Courses | Daffodil Industry & Engineering Training in Bangladesh",
     template: "%s | Skill Jobs",
   },
   description:
-    "Explore industry-focused courses from Skill Jobs designed to help you learn practical skills, grow professionally, and prepare for the future of work.",
+    "Explore hands-on, industry-focused training courses from Skill Jobs, GIST & Daffodil International University (DIU) in Bangladesh: Automotive & EV, HVAC & MEP, Solar PV, Renewable Energy, EMS, EPC, CNC & CAD/CAM, Automation & Robotics, Lean Manufacturing, Quality Control, Procurement & Technical Sales.",
+  keywords: [
+    "Skill Jobs courses",
+    "Daffodil courses Bangladesh",
+    "GIST Skill Jobs DIU training",
+    "Automotive & EV Engineering course Bangladesh",
+    "HVAC & MEP Engineering training Dhaka",
+    "Solar PV Design & Installation course Bangladesh",
+    "Renewable Energy & Energy Storage course",
+    "Energy Management System EMS training",
+    "Industrial Automation PLC SCADA Robotics course",
+    "Precision Engineering CNC CAD CAM training",
+    "Industrial Engineering Lean Manufacturing course",
+    "Plastic Engineering Polymer Technology training",
+    "Materials Testing NDT Quality Control course",
+    "Technical Procurement Supply Chain course",
+    "Sales Engineering course Bangladesh",
+    "practical engineering training Dhaka",
+  ],
+  authors: [{ name: "Skill Jobs", url: siteUrl }],
+  creator: "Skill Jobs — Daffodil Group",
+  publisher: "Skill Jobs",
+  category: "Education",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
+    alternateLocale: ["bn_BD"],
     url: siteUrl,
-    siteName: "Skill Jobs",
-    title: "Skill Jobs | Discover the Skills That Shape Your Future",
+    siteName: "Skill Jobs Courses",
+    title: "Skill Jobs Courses | Daffodil Industry & Engineering Training in Bangladesh",
     description:
-      "Explore industry-focused courses designed to help you learn practical skills, grow professionally, and prepare for the future of work.",
+      "Practical training programs across Automotive & EV, HVAC, Solar & Renewable Energy, EMS, EPC, CNC, Automation & Robotics, Quality Control, Procurement & Technical Sales.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Skill Jobs | Discover the Skills That Shape Your Future",
+    title: "Skill Jobs Courses | Daffodil Industry & Engineering Training",
     description:
-      "Explore industry-focused courses designed to help you learn practical skills, grow professionally, and prepare for the future of work.",
+      "Explore practical, career-focused engineering and industry courses from Skill Jobs, GIST & DIU in Bangladesh.",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  ...(googleVerification || bingVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({

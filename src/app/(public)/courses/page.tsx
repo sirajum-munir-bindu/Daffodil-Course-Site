@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "All Courses",
   description:
-    "Browse and filter all industry-focused courses offered by Skill Jobs by category, level, format, tuition, and keyword.",
+    "Browse hands-on industry and engineering courses in Bangladesh from Skill Jobs, GIST & DIU — including Automotive & EV, HVAC & MEP, Solar PV, Renewable Energy, EMS, EPC, CNC & CAD/CAM, Robotics, Lean Manufacturing, Quality Control, Procurement & Technical Sales.",
   alternates: { canonical: "/courses" },
 };
 
