@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { serializeCareerFramework } from "@/lib/career-framework";
 import {
+  getDemoAllPublishedCourses,
   getDemoCourseBySlug,
   getDemoFeaturedCourses,
   getDemoHomeStats,
@@ -143,15 +144,24 @@ function buildPublicCourseWhere(filters: CourseFilters): Prisma.CourseWhereInput
 
   if (filters.q && filters.q.trim()) {
     const query = filters.q.trim();
-    andConditions.push({
+    const tokens = query.split(/\s+/).filter((token) => token.length >= 2);
+    const buildTextMatch = (term: string): Prisma.CourseWhereInput => ({
       OR: [
-        { title: { contains: query, mode: "insensitive" } },
-        { shortDescription: { contains: query, mode: "insensitive" } },
-        { description: { contains: query, mode: "insensitive" } },
-        { instructorName: { contains: query, mode: "insensitive" } },
-        { category: { name: { contains: query, mode: "insensitive" } } },
+        { title: { contains: term, mode: "insensitive" } },
+        { shortDescription: { contains: term, mode: "insensitive" } },
+        { description: { contains: term, mode: "insensitive" } },
+        { instructorName: { contains: term, mode: "insensitive" } },
+        { category: { name: { contains: term, mode: "insensitive" } } },
       ],
     });
+
+    if (tokens.length > 1) {
+      andConditions.push({
+        OR: [buildTextMatch(query), { AND: tokens.map(buildTextMatch) }],
+      });
+    } else {
+      andConditions.push(buildTextMatch(query));
+    }
   }
 
   if (filters.category && filters.category !== "all") {
@@ -217,7 +227,7 @@ export async function getPublishedCourses(
   }
 
   const page = Math.max(1, Number(filters.page) || 1);
-  const limit = Math.min(48, Math.max(1, Number(filters.limit) || 9));
+  const limit = Math.min(250, Math.max(1, Number(filters.limit) || 9));
   const where = buildPublicCourseWhere(filters);
   const orderBy = buildSortOrder(filters.sort);
 
@@ -463,6 +473,126 @@ export async function getAllPublishedCourseSlugs(): Promise<
     });
   } catch {
     return getDemoPublishedCourseSlugs();
+  }
+}
+
+export interface CourseIndexEntry {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  instructorName: string;
+  instructorDesignation: string | null;
+  duration: string;
+  level: string;
+  courseType: string;
+  price: number | null;
+  language: string;
+  learningOutcomes: string[];
+  curriculum: CurriculumModule[];
+  enrollmentUrl: string | null;
+  isFeatured: boolean;
+  updatedAt: string;
+}
+
+export async function getAllPublishedCoursesForIndex(): Promise<CourseIndexEntry[]> {
+  if (!process.env.DATABASE_URL) {
+    return getDemoAllPublishedCourses().map((course) => ({
+      id: course.id,
+      title: course.title,
+      slug: course.slug,
+      shortDescription: course.shortDescription,
+      category: course.category,
+      instructorName: course.instructorName,
+      instructorDesignation: course.instructorDesignation ?? null,
+      duration: course.duration,
+      level: course.level,
+      courseType: course.courseType,
+      price: course.price,
+      language: course.language,
+      learningOutcomes: course.learningOutcomes,
+      curriculum: course.curriculum,
+      enrollmentUrl: course.enrollmentUrl,
+      isFeatured: course.isFeatured,
+      updatedAt: course.updatedAt,
+    }));
+  }
+
+  try {
+    const courses = await prisma.course.findMany({
+      where: { isPublished: true },
+      orderBy: [{ category: { name: "asc" } }, { title: "asc" }],
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        shortDescription: true,
+        instructorName: true,
+        instructorDesignation: true,
+        duration: true,
+        level: true,
+        courseType: true,
+        price: true,
+        language: true,
+        learningOutcomes: true,
+        curriculum: true,
+        enrollmentUrl: true,
+        isFeatured: true,
+        updatedAt: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
+
+    return courses.map((course) => ({
+      id: course.id,
+      title: course.title,
+      slug: course.slug,
+      shortDescription: course.shortDescription,
+      category: course.category,
+      instructorName: course.instructorName,
+      instructorDesignation: course.instructorDesignation ?? null,
+      duration: course.duration,
+      level: course.level,
+      courseType: course.courseType,
+      price: course.price !== null ? Number(course.price) : null,
+      language: course.language,
+      learningOutcomes: toStringArray(course.learningOutcomes),
+      curriculum: parseCurriculum(course.curriculum),
+      enrollmentUrl: course.enrollmentUrl,
+      isFeatured: course.isFeatured,
+      updatedAt: course.updatedAt.toISOString(),
+    }));
+  } catch {
+    return getDemoAllPublishedCourses().map((course) => ({
+      id: course.id,
+      title: course.title,
+      slug: course.slug,
+      shortDescription: course.shortDescription,
+      category: course.category,
+      instructorName: course.instructorName,
+      instructorDesignation: course.instructorDesignation ?? null,
+      duration: course.duration,
+      level: course.level,
+      courseType: course.courseType,
+      price: course.price,
+      language: course.language,
+      learningOutcomes: course.learningOutcomes,
+      curriculum: course.curriculum,
+      enrollmentUrl: course.enrollmentUrl,
+      isFeatured: course.isFeatured,
+      updatedAt: course.updatedAt,
+    }));
   }
 }
 

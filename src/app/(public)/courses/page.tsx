@@ -1,9 +1,7 @@
 import { BookOpen, ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { CourseCard } from "@/components/courses/course-card";
-import { CourseCardSkeleton } from "@/components/courses/course-card-skeleton";
 import { CourseFiltersBar } from "@/components/courses/course-filters-bar";
 import { Button } from "@/components/ui/button";
 import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
@@ -183,9 +181,34 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
   const startItem = coursesResult.total === 0 ? 0 : (coursesResult.page - 1) * coursesResult.limit + 1;
   const endItem = Math.min(coursesResult.total, coursesResult.page * coursesResult.limit);
+  const filterKey = [q || "", category || "all", level || "all", courseType || "all", priceRaw, sortRaw, featured ? "1" : "0"].join("|");
+
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: activeCategoryObj ? `${activeCategoryObj.name} Courses | Skill Jobs` : "All Courses | Skill Jobs",
+    url: getAbsoluteUrl(buildPageHref(coursesResult.page)),
+    description:
+      activeCategoryObj?.description?.trim() ||
+      "Published industry and engineering courses offered by Skill Jobs in Bangladesh.",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: coursesResult.items.length,
+      itemListElement: coursesResult.items.map((course, idx) => ({
+        "@type": "ListItem",
+        position: startItem + idx,
+        name: course.title,
+        url: getAbsoluteUrl(`/courses/${course.slug}`),
+      })),
+    },
+  };
 
   return (
     <div className="bg-slate-50/60 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
       {/* Header banner */}
       <section className="border-b border-slate-200/80 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -201,15 +224,28 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
             {activeCategoryObj?.description?.trim() ||
               "Search and filter our published programs by category, experience level, learning format, and tuition to find the right fit for your career goals."}
           </p>
+          <p className="mt-3 text-xs font-medium text-slate-500">
+            Want to browse every course at once?{" "}
+            <Link href="/catalog" className="font-semibold text-blue-700 hover:underline">
+              View complete course directory
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <Suspense
-          fallback={<div className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-white" />}
-        >
-          <CourseFiltersBar categories={categories} />
-        </Suspense>
+        <CourseFiltersBar
+          key={filterKey}
+          categories={categories}
+          currentQ={q || ""}
+          currentCategory={category || "all"}
+          currentLevel={level || "all"}
+          currentType={courseType || "all"}
+          currentPrice={priceRaw}
+          currentSort={sortRaw}
+          currentFeatured={featured}
+        />
 
         {/* Results summary */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
@@ -236,25 +272,15 @@ export default async function CoursesPage({ searchParams }: { searchParams: Sear
 
         {/* Grid */}
         {!errorMessage && coursesResult.items.length > 0 && (
-          <Suspense
-            fallback={
-              <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <CourseCardSkeleton key={i} />
-                ))}
-              </div>
-            }
-          >
-            <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {coursesResult.items.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  currencySymbol={settings.currencySymbol}
-                />
-              ))}
-            </div>
-          </Suspense>
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {coursesResult.items.map((course) => (
+              <CourseCard
+                key={course.id}
+                course={course}
+                currencySymbol={settings.currencySymbol}
+              />
+            ))}
+          </div>
         )}
 
         {/* Empty state */}

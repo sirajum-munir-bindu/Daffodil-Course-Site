@@ -736,19 +736,24 @@ export function getDemoPublishedCourses(
   filters: CourseFilters = {}
 ): PaginatedResult<CourseCardData> {
   const page = Math.max(1, Number(filters.page) || 1);
-  const limit = Math.min(48, Math.max(1, Number(filters.limit) || 9));
+  const limit = Math.min(250, Math.max(1, Number(filters.limit) || 9));
 
   let courses = getBuiltCourses().filter((course) => course.isPublished);
 
   if (filters.q && filters.q.trim()) {
     const query = filters.q.trim().toLowerCase();
+    const tokens = query.split(/\s+/).filter((token) => token.length >= 2);
+    const matchesTerm = (course: CourseDetailData, term: string) =>
+      course.title.toLowerCase().includes(term) ||
+      course.shortDescription.toLowerCase().includes(term) ||
+      course.description.toLowerCase().includes(term) ||
+      course.instructorName.toLowerCase().includes(term) ||
+      course.category.name.toLowerCase().includes(term);
+
     courses = courses.filter(
       (course) =>
-        course.title.toLowerCase().includes(query) ||
-        course.shortDescription.toLowerCase().includes(query) ||
-        course.description.toLowerCase().includes(query) ||
-        course.instructorName.toLowerCase().includes(query) ||
-        course.category.name.toLowerCase().includes(query)
+        matchesTerm(course, query) ||
+        (tokens.length > 1 && tokens.every((token) => matchesTerm(course, token)))
     );
   }
 
@@ -866,4 +871,10 @@ export function getDemoPublishedCourseSlugs(): Array<{
       updatedAt: new Date(course.updatedAt),
       thumbnail: course.thumbnail,
     }));
+}
+
+export function getDemoAllPublishedCourses(): CourseDetailData[] {
+  return getBuiltCourses()
+    .filter((course) => course.isPublished)
+    .sort((a, b) => a.category.name.localeCompare(b.category.name) || a.title.localeCompare(b.title));
 }

@@ -44,24 +44,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = getAbsoluteUrl(`/courses/${course.slug}`);
   const seo = course.careerFramework?.seo;
   const metaTitle = seo?.seoMetaTitle?.trim() || course.title;
+  const hasBrandSuffix = /\|\s*skill\s*jobs\s*$/i.test(metaTitle);
+  const fullSocialTitle = hasBrandSuffix ? metaTitle : `${metaTitle} | Skill Jobs`;
   const metaDescription = seo?.seoMetaDescription?.trim() || course.shortDescription;
   const keywords = collectAllSeoKeywords(seo);
 
   return {
-    title: metaTitle,
+    title: hasBrandSuffix ? { absolute: metaTitle } : metaTitle,
     description: metaDescription,
     ...(keywords.length > 0 ? { keywords } : {}),
     alternates: { canonical: canonicalUrl },
     openGraph: {
       type: "article",
-      title: `${metaTitle} | Skill Jobs`,
+      title: fullSocialTitle,
       description: metaDescription,
       url: canonicalUrl,
       images: [{ url: course.thumbnail, alt: course.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${metaTitle} | Skill Jobs`,
+      title: fullSocialTitle,
       description: metaDescription,
       images: [course.thumbnail],
     },
@@ -115,10 +117,23 @@ export default async function CourseDetailPage({ params }: PageProps) {
         instructor: {
           "@type": "Person",
           name: course.instructorName,
+          ...(course.instructorDesignation ? { jobTitle: course.instructorDesignation } : {}),
         },
         inLanguage: course.language,
         educationalLevel: course.level,
         courseMode: course.courseType,
+        dateModified: course.updatedAt,
+        about: course.category.name,
+        ...(course.learningOutcomes.length > 0 ? { teaches: course.learningOutcomes } : {}),
+        ...(course.curriculum.length > 0
+          ? {
+              syllabusSections: course.curriculum.map((mod) => ({
+                "@type": "Syllabus",
+                name: mod.title,
+                description: mod.topics.join(", "),
+              })),
+            }
+          : {}),
         ...(course.price !== null
           ? {
               offers: {

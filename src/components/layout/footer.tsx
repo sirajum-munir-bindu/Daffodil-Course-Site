@@ -40,6 +40,11 @@ export function Footer({ settings, categories }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/catalog" className="text-slate-400 transition hover:text-white">
+                  Course Directory
+                </Link>
+              </li>
+              <li>
                 <Link href="/categories" className="text-slate-400 transition hover:text-white">
                   Categories
                 </Link>

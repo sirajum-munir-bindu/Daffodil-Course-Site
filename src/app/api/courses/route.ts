@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublishedCourses } from "@/lib/queries/courses";
+import { getAbsoluteUrl } from "@/lib/utils";
 import type { CourseFilters } from "@/types";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,11 +31,28 @@ export async function GET(request: NextRequest) {
       featured: sp.get("featured") === "true",
       sort: (allowedSorts.has(sortParam) ? sortParam : "newest") as CourseFilters["sort"],
       page: Number(sp.get("page")) || 1,
-      limit: Number(sp.get("limit")) || 9,
+      limit: Number(sp.get("limit")) || 20,
     };
 
     const result = await getPublishedCourses(filters);
-    return NextResponse.json(result);
+    const itemsWithUrls = result.items.map((item) => ({
+      ...item,
+      url: getAbsoluteUrl(`/courses/${item.slug}`),
+      apiUrl: getAbsoluteUrl(`/api/courses/${item.slug}`),
+    }));
+
+    return NextResponse.json(
+      {
+        ...result,
+        items: itemsWithUrls,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, max-age=120, stale-while-revalidate=300",
+          "Access-Control-Allow-Origin": "*",
+        },
+      }
+    );
   } catch (error) {
     console.error("Error fetching public courses:", error);
     return NextResponse.json({ error: "Failed to load courses." }, { status: 500 });

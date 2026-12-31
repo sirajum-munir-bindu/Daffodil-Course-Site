@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,25 +14,40 @@ import type { CategoryWithCount } from "@/types";
 
 interface CourseFiltersBarProps {
   categories: CategoryWithCount[];
+  currentQ?: string;
+  currentCategory?: string;
+  currentLevel?: string;
+  currentType?: string;
+  currentPrice?: string;
+  currentSort?: string;
+  currentFeatured?: boolean;
 }
 
-export function CourseFiltersBar({ categories }: CourseFiltersBarProps) {
+export function CourseFiltersBar({
+  categories,
+  currentQ = "",
+  currentCategory = "all",
+  currentLevel = "all",
+  currentType = "all",
+  currentPrice = "all",
+  currentSort = "newest",
+  currentFeatured = false,
+}: CourseFiltersBarProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-
-  const currentQ = searchParams.get("q") || "";
-  const currentCategory = searchParams.get("category") || "all";
-  const currentLevel = searchParams.get("level") || "all";
-  const currentType = searchParams.get("type") || "all";
-  const currentPrice = searchParams.get("price") || "all";
-  const currentSort = searchParams.get("sort") || "newest";
-  const currentFeatured = searchParams.get("featured") === "true";
 
   const [searchInput, setSearchInput] = useState(currentQ);
 
   function updateParams(updates: Record<string, string | null>) {
-    const next = new URLSearchParams(searchParams.toString());
+    const next = new URLSearchParams();
+    if (currentQ) next.set("q", currentQ);
+    if (currentCategory && currentCategory !== "all") next.set("category", currentCategory);
+    if (currentLevel && currentLevel !== "all") next.set("level", currentLevel);
+    if (currentType && currentType !== "all") next.set("type", currentType);
+    if (currentPrice && currentPrice !== "all") next.set("price", currentPrice);
+    if (currentSort && currentSort !== "newest") next.set("sort", currentSort);
+    if (currentFeatured) next.set("featured", "true");
+
     for (const [key, value] of Object.entries(updates)) {
       if (!value || value === "all" || value === "false") {
         next.delete(key);
