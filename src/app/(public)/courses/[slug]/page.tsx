@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const fullSocialTitle = hasBrandSuffix ? metaTitle : `${metaTitle} | Skill Jobs`;
   const metaDescription = seo?.seoMetaDescription?.trim() || course.shortDescription;
   const keywords = collectAllSeoKeywords(seo);
+  const thumbnailSrc = course.thumbnail?.trim() || "";
 
   return {
     title: hasBrandSuffix ? { absolute: metaTitle } : metaTitle,
@@ -59,13 +60,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: fullSocialTitle,
       description: metaDescription,
       url: canonicalUrl,
-      images: [{ url: course.thumbnail, alt: course.title }],
+      ...(thumbnailSrc ? { images: [{ url: thumbnailSrc, alt: course.title }] } : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: thumbnailSrc ? "summary_large_image" : "summary",
       title: fullSocialTitle,
       description: metaDescription,
-      images: [course.thumbnail],
+      ...(thumbnailSrc ? { images: [thumbnailSrc] } : {}),
     },
   };
 }
@@ -84,7 +85,8 @@ export default async function CourseDetailPage({ params }: PageProps) {
   const relatedCourses = await getRelatedCourses(course.category.id, course.id, 3);
   const enrollmentHref = safeExternalUrl(course.enrollmentUrl);
   const isFree = course.price !== null && course.price <= 0;
-  const unoptimizedThumbnail = shouldSkipImageOptimization(course.thumbnail);
+  const thumbnailSrc = course.thumbnail?.trim() || "";
+  const unoptimizedThumbnail = shouldSkipImageOptimization(thumbnailSrc);
   const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
     course.instructorPhoto
   );
@@ -92,9 +94,11 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
   const canonicalUrl = getAbsoluteUrl(`/courses/${course.slug}`);
   const siteUrl = getSiteUrl();
-  const absoluteThumbnail = safeExternalUrl(course.thumbnail)
-    ? course.thumbnail
-    : getAbsoluteUrl(course.thumbnail);
+  const absoluteThumbnail = thumbnailSrc
+    ? safeExternalUrl(thumbnailSrc)
+      ? thumbnailSrc
+      : getAbsoluteUrl(thumbnailSrc)
+    : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -103,7 +107,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
         "@type": "Course",
         name: course.title,
         url: canonicalUrl,
-        image: absoluteThumbnail,
+        ...(absoluteThumbnail ? { image: absoluteThumbnail } : {}),
         description:
           course.careerFramework?.seo?.seoMetaDescription?.trim() ||
           course.shortDescription,
@@ -292,19 +296,21 @@ export default async function CourseDetailPage({ params }: PageProps) {
           {/* Left main column */}
           <div className="order-2 space-y-6 sm:space-y-10 lg:order-1 lg:col-span-8">
             {/* Cover thumbnail */}
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
-              <Image
-                src={course.thumbnail}
-                alt={`${course.title} — ${course.category.name} course poster at Skill Jobs`}
-                fill
-                unoptimized={unoptimizedThumbnail}
-                referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover"
-              />
-            </div>
+            {thumbnailSrc && (
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
+                <Image
+                  src={thumbnailSrc}
+                  alt={`${course.title} — ${course.category.name} course poster at Skill Jobs`}
+                  fill
+                  unoptimized={unoptimizedThumbnail}
+                  referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
+                  priority
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
 
             {/* Learning Outcomes */}
             {course.learningOutcomes.length > 0 && (

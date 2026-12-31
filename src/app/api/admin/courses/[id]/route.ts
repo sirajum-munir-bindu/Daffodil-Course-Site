@@ -103,7 +103,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (data.slug !== undefined) updateData.slug = data.slug;
     if (data.shortDescription !== undefined) updateData.shortDescription = data.shortDescription;
     if (data.description !== undefined) updateData.description = data.description;
-    if (data.thumbnail !== undefined) updateData.thumbnail = data.thumbnail;
+    if (data.thumbnail !== undefined) updateData.thumbnail = data.thumbnail || "";
     if (data.categoryId !== undefined) updateData.categoryId = data.categoryId;
     if (data.instructorName !== undefined) updateData.instructorName = data.instructorName;
     if (data.instructorDesignation !== undefined) {

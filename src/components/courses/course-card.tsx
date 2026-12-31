@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Layers, User2 } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Layers, User2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,8 @@ interface CourseCardProps {
 
 export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) {
   const isFree = course.price !== null && course.price <= 0;
-  const unoptimizedThumbnail = shouldSkipImageOptimization(course.thumbnail);
+  const thumbnailSrc = course.thumbnail?.trim() || "";
+  const unoptimizedThumbnail = shouldSkipImageOptimization(thumbnailSrc);
   const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
     course.instructorPhoto
   );
@@ -25,16 +26,25 @@ export function CourseCard({ course, currencySymbol = "৳" }: CourseCardProps) 
         href={`/courses/${course.slug}`}
         className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100"
       >
-        <Image
-          src={course.thumbnail}
-          alt={`${course.title} — ${course.category.name} course at Skill Jobs`}
-          fill
-          loading="lazy"
-          unoptimized={unoptimizedThumbnail}
-          referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
+        {thumbnailSrc ? (
+          <Image
+            src={thumbnailSrc}
+            alt={`${course.title} — ${course.category.name} course at Skill Jobs`}
+            fill
+            loading="lazy"
+            unoptimized={unoptimizedThumbnail}
+            referrerPolicy={unoptimizedThumbnail ? "no-referrer" : undefined}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 px-6 text-center text-white">
+            <BookOpen className="h-9 w-9 text-white/85" aria-hidden="true" />
+            <span className="line-clamp-1 text-xs font-semibold uppercase tracking-wider text-white/90">
+              {course.category.name}
+            </span>
+          </div>
+        )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60" />
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">

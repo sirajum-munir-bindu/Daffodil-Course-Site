@@ -91,7 +91,7 @@ export async function POST(request: Request) {
         slug: data.slug,
         shortDescription: data.shortDescription,
         description: data.description,
-        thumbnail: data.thumbnail,
+        thumbnail: data.thumbnail || "",
         categoryId: data.categoryId,
         instructorName: data.instructorName,
         instructorDesignation: data.instructorDesignation || null,

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -210,13 +211,19 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
           {data.items.map((course) => (
             <div key={course.id} className="space-y-3 p-4">
               <div className="flex items-start gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={course.thumbnail}
-                  alt={course.title}
-                  referrerPolicy="no-referrer"
-                  className="h-14 w-20 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
-                />
+                {course.thumbnail?.trim() ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={course.thumbnail}
+                    alt={course.title}
+                    referrerPolicy="no-referrer"
+                    className="h-14 w-20 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-gradient-to-br from-blue-50 to-slate-100 text-blue-600/70">
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/admin/courses/${course.id}/edit`}
@@ -336,13 +343,19 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
                 <tr key={course.id} className="hover:bg-slate-50/70 transition-colors">
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={course.thumbnail}
-                        alt={course.title}
-                        referrerPolicy="no-referrer"
-                        className="h-11 w-16 shrink-0 rounded-lg object-cover border border-slate-200 bg-slate-100"
-                      />
+                      {course.thumbnail?.trim() ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={course.thumbnail}
+                          alt={course.title}
+                          referrerPolicy="no-referrer"
+                          className="h-11 w-16 shrink-0 rounded-lg object-cover border border-slate-200 bg-slate-100"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-gradient-to-br from-blue-50 to-slate-100 text-blue-600/70">
+                          <BookOpen className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <Link
                           href={`/admin/courses/${course.id}/edit`}

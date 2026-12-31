@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -71,9 +72,8 @@ export function HeroCourseShowcase({
   }
 
   const isFree = activeCourse.price !== null && activeCourse.price <= 0;
-  const unoptimizedThumbnail = shouldSkipImageOptimization(
-    activeCourse.thumbnail
-  );
+  const thumbnailSrc = activeCourse.thumbnail?.trim() || "";
+  const unoptimizedThumbnail = shouldSkipImageOptimization(thumbnailSrc);
   const unoptimizedInstructorPhoto = shouldSkipImageOptimization(
     activeCourse.instructorPhoto
   );
@@ -110,19 +110,28 @@ export function HeroCourseShowcase({
                   className="group block h-full w-full"
                   aria-label={`View ${activeCourse.title}`}
                 >
-                  <Image
-                    src={activeCourse.thumbnail}
-                    alt={activeCourse.title}
-                    fill
-                    unoptimized={unoptimizedThumbnail}
-                    referrerPolicy={
-                      unoptimizedThumbnail ? "no-referrer" : undefined
-                    }
-                    priority={safeIndex === 0}
-                    fetchPriority={safeIndex === 0 ? "high" : undefined}
-                    sizes="(max-width: 1024px) 100vw, 460px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
+                  {thumbnailSrc ? (
+                    <Image
+                      src={thumbnailSrc}
+                      alt={activeCourse.title}
+                      fill
+                      unoptimized={unoptimizedThumbnail}
+                      referrerPolicy={
+                        unoptimizedThumbnail ? "no-referrer" : undefined
+                      }
+                      priority={safeIndex === 0}
+                      fetchPriority={safeIndex === 0 ? "high" : undefined}
+                      sizes="(max-width: 1024px) 100vw, 460px"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-900 via-blue-900 to-sky-700 px-6 text-center text-white">
+                      <BookOpen className="h-10 w-10 text-sky-200" aria-hidden="true" />
+                      <span className="line-clamp-1 text-xs font-semibold uppercase tracking-wider text-sky-100/90">
+                        {activeCourse.category.name}
+                      </span>
+                    </div>
+                  )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/20" />
                 </Link>
 

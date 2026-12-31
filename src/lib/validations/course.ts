@@ -29,10 +29,13 @@ export const courseSchema = z.object({
     .min(30, "Full description must be at least 30 characters")
     .max(15000),
   thumbnail: z
-    .string()
-    .trim()
-    .min(1, "Course thumbnail is required")
-    .refine((val) => isValidImageUrl(val), "Thumbnail must be a valid HTTP(S) URL or relative path"),
+    .union([z.string(), z.null(), z.undefined()])
+    .transform((val) => (typeof val === "string" ? val.trim() : ""))
+    .refine((val) => val.length <= 1000, "Thumbnail URL must be under 1000 characters")
+    .refine(
+      (val) => !val || isValidImageUrl(val),
+      "Thumbnail must be a valid HTTP(S) URL or relative path"
+    ),
   categoryId: z.string().uuid("Please select a valid category"),
   instructorName: z.string().trim().min(2, "Instructor name is required").max(120),
   instructorDesignation: z.string().trim().max(160).optional().or(z.literal("")),

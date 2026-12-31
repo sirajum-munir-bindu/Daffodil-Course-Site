@@ -38,10 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   const courseRoutes: MetadataRoute.Sitemap = courses.map((course) => {
-    const absolutePoster = safeExternalUrl(course.thumbnail)
-      ? course.thumbnail
-      : course.thumbnail.startsWith("/")
-      ? `${baseUrl}${course.thumbnail}`
+    const thumbnail = course.thumbnail?.trim() || "";
+    const absolutePoster = thumbnail
+      ? safeExternalUrl(thumbnail)
+        ? thumbnail
+        : thumbnail.startsWith("/")
+        ? `${baseUrl}${thumbnail}`
+        : null
       : null;
 
     return {
