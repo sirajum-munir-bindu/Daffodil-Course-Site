@@ -3,7 +3,9 @@
 import {
   ChevronLeft,
   ChevronRight,
+  Download,
   ExternalLink,
+  FileSpreadsheet,
   Loader2,
   Pencil,
   PlusCircle,
@@ -116,58 +118,88 @@ export function CoursesTable({ data, categories, currencySymbol }: CoursesTableP
     }
   }
 
+  function buildExportHref(format: "csv" | "xlsx") {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("page");
+    next.set("format", format);
+    return `/api/admin/courses/export?${next.toString()}`;
+  }
+
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:flex-row lg:items-center">
-        <form onSubmit={handleSearch} className="flex flex-1 gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search title, instructor, slug, or category..."
-              className="h-9.5 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-            />
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <form onSubmit={handleSearch} className="flex flex-1 gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search title, instructor, slug, or category..."
+                className="h-9.5 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              />
+            </div>
+            <Button type="submit" size="sm" className="h-9.5 px-4" disabled={isPending}>
+              Search
+            </Button>
+          </form>
+
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={searchParams.get("categoryId") || "all"}
+              onChange={(e) => updateQuery({ categoryId: e.target.value })}
+              className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
+            >
+              <option value="all">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={searchParams.get("status") || "all"}
+              onChange={(e) => updateQuery({ status: e.target.value })}
+              className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
+            >
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+
+            <select
+              value={searchParams.get("featured") || "all"}
+              onChange={(e) => updateQuery({ featured: e.target.value })}
+              className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
+            >
+              <option value="all">All Courses</option>
+              <option value="featured">Featured Only</option>
+            </select>
           </div>
-          <Button type="submit" size="sm" className="h-9.5 px-4" disabled={isPending}>
-            Search
-          </Button>
-        </form>
+        </div>
 
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={searchParams.get("categoryId") || "all"}
-            onChange={(e) => updateQuery({ categoryId: e.target.value })}
-            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
-          >
-            <option value="all">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={searchParams.get("status") || "all"}
-            onChange={(e) => updateQuery({ status: e.target.value })}
-            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
-          >
-            <option value="all">All Status</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-          </select>
-
-          <select
-            value={searchParams.get("featured") || "all"}
-            onChange={(e) => updateQuery({ featured: e.target.value })}
-            className="h-9.5 min-w-0 max-w-full flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 sm:flex-none"
-          >
-            <option value="all">All Courses</option>
-            <option value="featured">Featured Only</option>
-          </select>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+          <p className="text-xs text-slate-500">
+            Showing <strong className="text-slate-800">{data.total}</strong>{" "}
+            {data.total === 1 ? "course" : "courses"} matching current filters.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" variant="outline" className="h-8.5 text-xs">
+              <a href={buildExportHref("csv")} download>
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </a>
+            </Button>
+            <Button asChild size="sm" variant="outline" className="h-8.5 text-xs">
+              <a href={buildExportHref("xlsx")} download>
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                Export Excel
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
 

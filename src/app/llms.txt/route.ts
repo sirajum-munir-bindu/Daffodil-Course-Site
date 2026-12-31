@@ -41,6 +41,8 @@ export async function GET() {
     `- Search courses: \`${baseUrl}/api/courses?q=<keyword>&category=<slug>&level=<level>&type=<format>&limit=50\``,
     `- Course details: \`${baseUrl}/api/courses/<slug>\``,
     `- Course curriculum PDF: \`${baseUrl}/api/courses/<slug>/curriculum\``,
+    `- Export all published courses (CSV): \`${baseUrl}/api/courses/export?format=csv\``,
+    `- Export all published courses (Excel): \`${baseUrl}/api/courses/export?format=xlsx\``,
     `- List categories: \`${baseUrl}/api/categories\``,
     "",
     "## Categories",

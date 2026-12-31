@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, FileText } from "lucide-react";
+import { ArrowRight, BookOpen, Download, FileSpreadsheet, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategoriesWithPublishedCount } from "@/lib/queries/categories";
@@ -102,6 +102,22 @@ export default async function CatalogPage() {
             >
               <FileText className="h-3.5 w-3.5" />
               llms-full.txt
+            </a>
+            <a
+              href="/api/courses/export?format=csv"
+              download
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </a>
+            <a
+              href="/api/courses/export?format=xlsx"
+              download
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Export Excel
             </a>
           </div>
 
